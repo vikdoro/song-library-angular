@@ -17,6 +17,7 @@ A song library for the kalimba: an Angular port of an existing app. This reposit
 | `npm run lint` | Lint with angular-eslint; warnings fail |
 | `npm test` | Run the unit tests once |
 | `npm run preview` | Serve the existing build with `wrangler pages dev` on http://localhost:8788 |
+| `npm run deploy` | Build and upload to Cloudflare Pages |
 | `npm run test:scaffold` | Repository and deep link checks (needs `npm run build` first) |
 
 ## Checks
@@ -27,13 +28,9 @@ A pre-commit hook runs gitleaks on the staged changes. It needs [gitleaks](https
 
 ## Cloudflare Pages
 
-| Setting | Value |
-|---|---|
-| Framework preset | None |
-| Build command | `npm run build` |
-| Build output directory | `dist/song-library-angular/browser` |
-| Node version | From `.nvmrc`; set `NODE_VERSION=26` if the build image ignores it |
-| Production branch | `main` |
+Live at https://song-library-angular.pages.dev.
+
+The project is a direct upload, so pushing to GitHub does not redeploy it. Run `npm run deploy` (it needs `npx wrangler login` once). The project name and output directory are in `wrangler.toml`.
 
 The build output has no `404.html`, so Pages serves `index.html` for every unmatched path (its single-page app fallback). Do not add one.
 

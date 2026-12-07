@@ -10,7 +10,8 @@
     "lint": "ng lint",
     "preview": "wrangler pages dev",
     "test:scaffold": "node --test tests/scaffold/",
-    "prepare": "husky"
+    "prepare": "husky",
+    "deploy": "npm run build && wrangler pages deploy --branch main"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
