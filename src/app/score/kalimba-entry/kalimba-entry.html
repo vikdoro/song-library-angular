@@ -1,0 +1,90 @@
+<div class="entry">
+  @if (!rest()) {
+    <div class="bw-note-container">
+      <div class="kalimba-layout">
+        @for (tine of tines(); track tine.note) {
+          <div class="kalimba-tine" [class.middle-c]="tine.middleC">
+            @if (tine.played) {
+              <div class="note-image {{ tine.note }}"></div>
+            } @else {
+              <div
+                class="tine-tick"
+                [class.in-segment]="tine.inSegment"
+                [title]="tine.letter"
+              ></div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    <div class="thumb-columns" [class.fixMeHidden]="entry().hidden" [class.no-lyrics]="noLyrics()">
+      @for (column of columns(); track column.side) {
+        @if (!$first) {
+          <div class="thumb-column-divider"></div>
+        }
+        <div class="thumb-column thumb-column-{{ column.side }}">
+          @if (column.content; as content) {
+            <div class="thumb-column-content">
+              @if (content.glissando) {
+                <div class="glissando-notes">
+                  <div class="glissando-note">
+                    <ng-container
+                      *ngTemplateOutlet="noteLabel; context: { $implicit: content.labels[0] }"
+                    />
+                  </div>
+                  <svg
+                    class="glissando-sign"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 6"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      d="M0,3 Q2.5,0 5,3 Q7.5,6 10,3 Q12.5,0 15,3 Q17.5,6 20,3"
+                      stroke="black"
+                      fill="none"
+                      stroke-width="1.5"
+                    />
+                  </svg>
+                  <div class="glissando-note">
+                    <ng-container
+                      *ngTemplateOutlet="noteLabel; context: { $implicit: content.labels[1] }"
+                    />
+                  </div>
+                </div>
+              } @else {
+                <ng-container
+                  *ngTemplateOutlet="noteLabel; context: { $implicit: content.labels[0] }"
+                />
+              }
+              <img
+                class="time-notation"
+                [class.time-notation--full]="content.full"
+                [attr.src]="content.src"
+                alt=""
+              />
+              @if (content.lyrics) {
+                <div class="lyric-container">
+                  <div class="lyric">{{ content.lyrics }}</div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="rest-container" [class.fixMeHidden]="entry().hidden">
+      <img class="rest-notation" [attr.src]="restSrc()" alt="" />
+    </div>
+  }
+</div>
+
+<ng-template #noteLabel let-label>
+  <div class="display-note">{{ label.letter }}</div>
+  <div class="note-dot-container">
+    @for (dot of label.dots; track dot) {
+      <div class="note-dot"></div>
+    }
+  </div>
+  <div class="display-number">{{ label.number }}</div>
+</ng-template>

@@ -1,0 +1,244 @@
+// Ported from the read-only rules of the old KalimbaPrintSong.vue (milestone 1, feature 8).
+.first-page-row {
+  margin-bottom: 6px;
+
+  ::ng-deep .bw-note-container {
+    margin: 3px 6px;
+  }
+
+  ::ng-deep .thumb-columns {
+    margin-bottom: 20px;
+  }
+
+  ::ng-deep .lyric-container {
+    margin-top: 8px;
+  }
+
+  ::ng-deep .time-notation {
+    margin-top: 4px;
+  }
+
+  ::ng-deep .rest-container {
+    margin-bottom: 20px;
+  }
+}
+
+.first-page-break {
+  break-before: page;
+}
+
+.title-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 0 0 16px 0;
+  break-inside: avoid;
+  break-after: avoid;
+
+  .title-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+}
+
+h1 {
+  font-family: var(--display-font);
+  font-size: 18px;
+  text-align: center;
+  font-weight: 600;
+  margin: 0;
+
+  :host(.size-a4) & {
+    font-size: 22px;
+  }
+}
+
+.subtitle {
+  font-size: 11px;
+  color: #333;
+  font-weight: normal;
+  margin-left: 2px;
+}
+
+.menu-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+
+  .time {
+    position: absolute;
+    top: 0;
+    height: 242px;
+    height: auto;
+    left: -12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-size: 12px;
+
+    @media (max-width: 720px) {
+      left: -12px;
+    }
+
+    .time-divider {
+      border-bottom: 1px solid black;
+      margin: 6px 0;
+    }
+  }
+
+  .row {
+    position: relative;
+    display: flex;
+    max-width: 100%;
+    flex-wrap: wrap;
+    margin: 0 0 18px;
+    break-inside: avoid;
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      position: relative;
+      align-items: center;
+
+      .entry-wrapper {
+        display: flex;
+        position: relative;
+        border-radius: 4px;
+      }
+
+      .bar-divider-container {
+        display: flex;
+        flex-direction: row;
+        align-self: stretch;
+      }
+
+      .bar-divider {
+        height: 100%;
+        border-left: 1px solid rgba(0, 0, 0, 0.5);
+        margin: 0 16px;
+        margin: 0;
+      }
+
+      .start-repeat-sign {
+        width: 4px;
+        display: flex;
+        position: relative;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        border-left: 2px solid black;
+        border-right: 1px solid black;
+        margin: 6px;
+
+        &:before {
+          content: '';
+          height: 2px;
+          width: 2px;
+          border-radius: 100%;
+          position: absolute;
+          top: calc(50% - 4px);
+          right: -8px;
+          background: black;
+        }
+
+        &:after {
+          content: '';
+          height: 2px;
+          width: 2px;
+          border-radius: 100%;
+          position: absolute;
+          top: calc(50% + 4px);
+          right: -8px;
+          background: black;
+        }
+      }
+
+      .end-repeat-sign {
+        height: 100%;
+        width: 4px;
+        display: flex;
+        position: relative;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        border-left: 1px solid black;
+        border-right: 2px solid black;
+        margin: 0 12px;
+
+        &:before {
+          content: '';
+          height: 2px;
+          width: 2px;
+          border-radius: 100%;
+          position: absolute;
+          top: calc(50% - 4px);
+          left: -8px;
+          background: black;
+        }
+
+        &:after {
+          content: '';
+          height: 2px;
+          width: 2px;
+          border-radius: 100%;
+          position: absolute;
+          top: calc(50% + 4px);
+          left: -8px;
+          background: black;
+        }
+      }
+
+      .second-bar-divider {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        border-left: 1px solid rgba(0, 0, 0, 0.5);
+        margin: 0 6px;
+      }
+    }
+  }
+
+  .note-container {
+    display: block;
+    width: 100%;
+  }
+
+  .remaining-verses {
+    width: 100%;
+    margin-top: 24px;
+    text-align: center;
+  }
+
+  .verse-group {
+    margin-bottom: 18px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .remaining-verse {
+    white-space: pre-line;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--text-color);
+    margin-bottom: 18px;
+    break-inside: avoid;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// New: the old app had no "not found" page.
+.song-not-found {
+  padding: 1rem;
+  text-align: center;
+}

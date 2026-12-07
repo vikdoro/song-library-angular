@@ -1,0 +1,38 @@
+<div class="songs-container">
+  <nav id="header-container">
+    <div class="header-section">
+      <img id="app-logo" src="logo-web-horizontal.png" [alt]="i18n.t('app.title')" />
+    </div>
+  </nav>
+  <div class="subtitle">{{ i18n.t('songs.subtitle') }}</div>
+
+  @for (stored of published(); track stored.song.key; let i = $index) {
+    <a class="song" [routerLink]="['/', i18n.lang(), 'song', stored.song.key]">
+      <span class="song-index">{{ i + 1 }}.</span>
+      <div class="song-title-group">
+        <span class="song-title">{{ stored.song.title }}</span>
+        @if (stored.song.subtitle) {
+          <span class="song-subtitle">({{ stored.song.subtitle }})</span>
+        }
+      </div>
+      <img width="32" height="32" src="arrow-left.svg" alt="" />
+    </a>
+  }
+
+  @if (drafts().length) {
+    <div class="drafts-header">{{ i18n.t('songs.drafts-header') }}</div>
+  }
+
+  @for (stored of drafts(); track stored.song.key; let i = $index) {
+    <a class="song song-unpublished" [routerLink]="['/', i18n.lang(), 'song', stored.song.key]">
+      <span class="song-index">{{ i + 1 }}.</span>
+      <div class="song-title-group">
+        <span class="song-title">{{ stored.song.title }}</span>
+        @if (stored.song.subtitle) {
+          <span class="song-subtitle">({{ stored.song.subtitle }})</span>
+        }
+      </div>
+      <img width="32" height="32" src="arrow-left.svg" alt="" />
+    </a>
+  }
+</div>

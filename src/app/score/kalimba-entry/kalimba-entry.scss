@@ -1,0 +1,308 @@
+// Milestone 1, feature 7 "Entry rendering": the scoped styles of the old KalimbaEntry.vue,
+// without the playing indicator and note jump (audio is in the backlog).
+// Spec: docs/milestones/01-song-list-and-score-viewer/07-entry-rendering.md
+:host {
+  display: contents;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 14px;
+  margin: 0 3px;
+  color: var(--text-color);
+}
+
+.bw-note-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin: 6px 6px;
+}
+
+.kalimba-layout {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  flex-wrap: nowrap;
+  gap: 2px;
+  min-height: 15px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.kalimba-tine {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 4px;
+  position: relative;
+
+  .note-image {
+    width: 4px;
+    height: 18px;
+    border-width: 1px;
+    border-radius: 1px;
+  }
+
+  .tine-tick {
+    width: 2px;
+    min-width: 2px;
+    height: 4px;
+    background: #e2e2e2;
+    flex-shrink: 0;
+    border-radius: 1px;
+    transition:
+      height 0.15s ease,
+      background 0.15s ease;
+  }
+
+  &.middle-c {
+    margin-left: 2px;
+    transform: translateY(4px);
+  }
+
+  &.middle-c .tine-tick {
+    height: 4px;
+    background: #b8b8b8;
+  }
+
+  .tine-tick.in-segment {
+    width: 2px;
+    height: 8px;
+    background: #888;
+  }
+
+  &.middle-c .tine-tick.in-segment {
+    height: 9px;
+    background: #888;
+  }
+}
+
+.note-image {
+  width: 4px;
+  height: 24px;
+  border: 1px solid grey;
+
+  &.hidden {
+    background: transparent !important;
+  }
+
+  &.c1,
+  &.c2,
+  &.c {
+    background: rgba(209, 66, 92, 1);
+    border-color: rgba(209, 66, 92, 1);
+  }
+  &.c\#1,
+  &.c\# {
+    background: rgba(229, 99, 69, 1);
+    border-color: rgba(229, 99, 69, 1);
+  }
+
+  &.d1,
+  &.d2,
+  &.d {
+    background: rgba(233, 153, 80, 1);
+    border-color: rgba(233, 153, 80, 1);
+  }
+
+  &.d\#1,
+  &.d\# {
+    background: rgba(234, 185, 78, 1);
+    border-color: rgba(234, 185, 78, 1);
+  }
+
+  &.e1,
+  &.e2,
+  &.e {
+    background: rgba(234, 218, 82, 1);
+    border-color: rgba(234, 218, 82, 1);
+  }
+
+  &.f1,
+  &.f {
+    background: rgba(159, 197, 77, 1);
+    border-color: rgba(159, 197, 77, 1);
+  }
+  &.f\#1,
+  &.f\# {
+    background: rgba(106, 165, 93, 1);
+    border-color: rgba(106, 165, 93, 1);
+  }
+  &.g,
+  &.g1 {
+    background: rgba(59, 128, 110, 1);
+    border-color: rgba(59, 128, 110, 1);
+  }
+  &.g\#,
+  &.g1\# {
+    background: rgba(61, 95, 158, 1);
+    border-color: rgba(61, 95, 158, 1);
+  }
+  &.a,
+  &.a1 {
+    background: rgba(86, 57, 196, 1);
+    border-color: rgba(86, 57, 196, 1);
+  }
+  &.a\#,
+  &.a1\# {
+    background: rgba(152, 76, 185, 1);
+    border-color: rgba(152, 76, 185, 1);
+  }
+  &.b,
+  &.b1 {
+    background: rgba(217, 97, 175, 1);
+    border-color: rgba(217, 97, 175, 1);
+  }
+}
+
+.thumb-columns {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  line-height: 1.2;
+  align-self: stretch;
+  margin-bottom: 27px;
+
+  &.no-lyrics {
+    margin-bottom: 6px;
+  }
+}
+
+.thumb-column {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.thumb-column-left {
+  align-items: flex-end;
+}
+
+.thumb-column-right {
+  align-items: flex-start;
+}
+
+.thumb-column-divider {
+  width: 1px;
+  flex-shrink: 0;
+  align-self: stretch;
+  background: #ddd;
+  margin: 0 6px;
+}
+
+.thumb-column-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.display-note {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.display-note,
+.display-number {
+  color: var(--text-color);
+}
+
+.display-number {
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.note-dot-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 2px 0;
+  min-height: 6px;
+  box-sizing: border-box;
+
+  .note-dot {
+    height: 2px;
+    width: 2px;
+    flex: 0 0 2px;
+    background: #000;
+    border-radius: 50%;
+  }
+}
+
+.lyric-container {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 12px;
+  white-space: nowrap;
+}
+
+.lyric {
+  color: var(--text-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 15px;
+  height: 15px;
+  white-space: nowrap;
+
+  & + .lyric {
+    margin-top: 8px;
+  }
+}
+
+.time-notation {
+  height: 14px;
+  margin-top: 8px;
+}
+
+.time-notation--full {
+  height: 5px;
+  padding-bottom: 9px;
+  box-sizing: content-box;
+}
+
+.rest-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 27px;
+  padding: 6px;
+}
+
+.glissando-notes {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.glissando-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.glissando-sign {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 4px;
+  align-self: center;
+}
+
+.fixMeHidden {
+  opacity: 0;
+}

@@ -1,0 +1,62 @@
+// Milestone 1, feature 2 "Language routes and interface text".
+// Spec: docs/milestones/01-song-list-and-score-viewer/02-language-routes-and-interface-text.md
+import { translate, translations } from './translations';
+
+const EXPECTED: Record<string, { hu: string; en: string }> = {
+  'app.title': { hu: 'Kalimba kották', en: 'Kalimba music' },
+  'songs.subtitle': {
+    hu: 'Kalimba kották 17 hangos C kalimbára',
+    en: 'Kalimba scores for 17-key C kalimba',
+  },
+  'songs.drafts-header': { hu: 'Folyamatban', en: 'In Progress' },
+  'song.not-found': { hu: 'Ez a dal nem található.', en: 'This song could not be found.' },
+  'song.back-to-list': { hu: 'Vissza a dalokhoz', en: 'Back to the song list' },
+};
+
+describe('translations', () => {
+  it('has a hu and an en dictionary and nothing else', () => {
+    expect(Object.keys(translations).sort()).toEqual(['en', 'hu']);
+  });
+
+  it('has the same keys in both languages', () => {
+    expect(Object.keys(translations.hu).sort()).toEqual(Object.keys(translations.en).sort());
+  });
+
+  it('has a non-empty string for every key', () => {
+    for (const lang of ['hu', 'en'] as const) {
+      for (const [key, value] of Object.entries(translations[lang])) {
+        expect(typeof value, `${lang} ${key}`).toBe('string');
+        expect(value.trim(), `${lang} ${key}`).not.toBe('');
+      }
+    }
+  });
+
+  it.each(Object.entries(EXPECTED))('has the agreed text for %s', (key, text) => {
+    expect(translations.hu[key as keyof typeof translations.hu]).toBe(text.hu);
+    expect(translations.en[key as keyof typeof translations.en]).toBe(text.en);
+  });
+
+  it('carries no Parked group or booklet texts in milestone 1', () => {
+    const keys = Object.keys(translations.en);
+    expect(keys.filter((k) => /parked|^guide\.|^cover\.|^toc\.|^copyright\./.test(k))).toEqual([]);
+    const all = JSON.stringify(translations);
+    expect(all).not.toMatch(/Parked|Félretéve|Kft\.|Budapest/);
+  });
+});
+
+describe('translate', () => {
+  it('returns the text for the given language', () => {
+    expect(translate('hu', 'songs.drafts-header')).toBe('Folyamatban');
+    expect(translate('en', 'songs.drafts-header')).toBe('In Progress');
+  });
+
+  it('falls back to English for an unknown language', () => {
+    expect(translate('de', 'app.title')).toBe('Kalimba music');
+    expect(translate('', 'app.title')).toBe('Kalimba music');
+  });
+
+  it('returns the key itself for an unknown key, without throwing', () => {
+    expect(translate('hu', 'no.such-key')).toBe('no.such-key');
+    expect(translate('de', 'no.such-key')).toBe('no.such-key');
+  });
+});

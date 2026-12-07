@@ -1,0 +1,3 @@
+name = "song-library-angular"
+pages_build_output_dir = "./dist/song-library-angular/browser"
+compatibility_date = "2026-12-01"

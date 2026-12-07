@@ -1,0 +1,66 @@
+@if (song(); as song) {
+  <div class="menu-container">
+    <div>
+      <div class="song-container">
+        <div class="title-container">
+          <!-- No whitespace between the title and the subtitle: it would widen the gap. -->
+          <!-- prettier-ignore -->
+          <h1>{{ song.title }}@if (song.subtitle) {<span class="subtitle"> ({{ song.subtitle }})</span>}</h1>
+          <div class="title-controls"></div>
+        </div>
+        <div class="note-container">
+          @for (row of rows(); track $index) {
+            @if (row.pageBreakBefore) {
+              <div class="first-page-break"></div>
+            }
+            <div class="row" [class.first-page-row]="row.firstPage">
+              @if (row.showTime) {
+                <div class="time">
+                  <div>{{ time().measure }}</div>
+                  <div class="time-divider"></div>
+                  <div>{{ time().unit }}</div>
+                </div>
+              }
+              @for (view of row.entries; track $index) {
+                <div class="bar">
+                  @if (view.startsRepeat) {
+                    <div class="start-repeat-sign"></div>
+                  }
+                  <div class="entry-wrapper">
+                    <app-kalimba-entry [entry]="view.entry" />
+                  </div>
+                  @if (view.endsRepeat) {
+                    <div class="end-repeat-sign"></div>
+                  } @else if (view.barDivider) {
+                    <div class="bar-divider-container">
+                      <div class="bar-divider"></div>
+                      @if (view.finalDoubleBar) {
+                        <div class="second-bar-divider"></div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+        @if (verseGroups().length) {
+          <div class="remaining-verses">
+            @for (group of verseGroups(); track $index) {
+              <div class="verse-group">
+                @for (verse of group; track $index) {
+                  <div class="remaining-verse">{{ verse }}</div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+} @else if (notFound()) {
+  <div class="song-not-found">
+    <p>{{ i18n.t('song.not-found') }}</p>
+    <a [routerLink]="['/', i18n.lang()]">{{ i18n.t('song.back-to-list') }}</a>
+  </div>
+}
