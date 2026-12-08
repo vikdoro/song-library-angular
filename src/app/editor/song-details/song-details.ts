@@ -1,5 +1,7 @@
 // Milestone 2, feature 9 "Song details": the Details block of the editor header.
 // Spec: docs/milestones/02-editor/09-song-details.md
+// Milestone 2, feature 13 "Octave up and down": the Octave buttons.
+// Spec: docs/milestones/02-editor/13-octave-up-and-down.md
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { I18n } from '../../i18n/i18n';
 import { LOCALES, ORIGINS, TAGS } from '../../music/song-choices';
@@ -19,6 +21,7 @@ import {
   toggleChoice,
   toggleTag,
 } from '../song-edits';
+import { canShiftOctave, OctaveDirection, shiftOctave } from '../song-octave';
 
 type TextField = 'time' | 'rowLength' | 'bpm';
 
@@ -47,6 +50,9 @@ export class SongDetails {
     rowLength: false,
     bpm: false,
   });
+
+  protected readonly canUp = computed(() => canShiftOctave(this.song(), 'up'));
+  protected readonly canDown = computed(() => canShiftOctave(this.song(), 'down'));
 
   // The original and the saved song too, so an unticked own value keeps its chip.
   private readonly versions = computed(() => [
@@ -90,6 +96,10 @@ export class SongDetails {
     const { checked } = event.target as HTMLInputElement;
     const saved = this.draft().saved();
     this.draft().update((song) => setDefaultedFlag(song, field, checked, saved));
+  }
+
+  protected shift(direction: OctaveDirection): void {
+    this.draft().update((song) => shiftOctave(song, direction));
   }
 
   protected toggleTag(tag: string): void {

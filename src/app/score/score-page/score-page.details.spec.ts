@@ -282,6 +282,7 @@ describe('details: the fields', () => {
     expect(shape(details())).toEqual([
       'div.song-details-fields',
       'div.song-details-flags',
+      'div.song-details-octave', // feature 13: this fixture can move up an octave
       'div.song-details-chips',
       'div.song-details-chips',
       'div.song-details-chips',

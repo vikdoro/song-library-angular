@@ -1,3 +1,5 @@
+<!-- Milestone 2, feature 13 "Octave up and down": the Octave row.
+     Spec: docs/milestones/02-editor/13-octave-up-and-down.md -->
 <div class="song-details-fields">
   <label class="song-details-field">
     <span>{{ i18n.t('editor.time-signature') }}</span>
@@ -68,6 +70,21 @@
     {{ i18n.t('editor.parked') }}
   </label>
 </div>
+
+@if (canDown() || canUp()) {
+  <div class="song-details-octave">
+    @if (canDown()) {
+      <button type="button" class="octave-button" data-direction="down" (click)="shift('down')">
+        {{ i18n.t('editor.octave-down') }}
+      </button>
+    }
+    @if (canUp()) {
+      <button type="button" class="octave-button" data-direction="up" (click)="shift('up')">
+        {{ i18n.t('editor.octave-up') }}
+      </button>
+    }
+  </div>
+}
 
 <div class="song-details-chips" data-group="tags">
   <span class="song-details-label">{{ i18n.t('editor.tags') }}</span>

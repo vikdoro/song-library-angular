@@ -1,0 +1,76 @@
+# Octave up and down
+
+Status: done
+
+Milestone 2, feature 13. Feature list: [README.md](README.md). Plan: [../../plan.md](../../plan.md). Builds on [04-note-and-timing-editing.md](04-note-and-timing-editing.md) (the tine keyboard, `SongDraft.update`), [05-save-and-reset.md](05-save-and-reset.md) (`dirty`, Save) and [09-song-details.md](09-song-details.md) (the Details block, its 30vh / 20vh caps, `song-edits.ts`). Behaviour reference, read-only, in `~/dev/song-library`: `src/pages/KalimbaPrintSong.vue` (`octaveUp`, `octaveDown`, `allNotes`, `canTransposeUp`, `canTransposeDown`, `transposeSong`, the two `.transpose-button`s in `.edit-meta-row`, the `.transpose-button` style).
+
+## Goal
+
+In edit mode, **Octave -** and **Octave +** move every note of the draft song down or up one octave. Rests, times, lyrics and every other field stay. A button is shown only when every note of the song has a tine one octave that way, so a move can never drop a note off the kalimba. The change goes through the draft, so the score redraws at once, and the pill, Save, the leave guard and Reset work with no extra code.
+
+## Decisions
+
+- **The buttons go in the Details block, as a row of their own after the checkboxes** (`div.song-details-octave`, before the tag chips). The old app had them in its always-visible meta row, next to Published and Parked. Here that row is the Details block (feature 9), so this is the same neighbourhood. Putting them in `.title-controls` instead would add a control line at 375 px for an action used once per song at most: Done, Details, Lyrics and Save already fill two lines of the 279 px content width.
+- **Header height budget, measured in Chrome with a trial implementation (since removed), on `/hu/song/tavaszi-szel-vizet-araszt`** (notes a, b, c1, d1, e1, g: only Oktáv + shows):
+  - **375 × 667.** Details closed: no change at all (header ends at 184 px, this song has the A5 row-start line). Details open: the block's content grows from 361 to 389 px, but the block is already at its 200 px cap, so the header still ends at 392 px. The row sits 151–173 px down the block, visible without scrolling. With the entry panel open the block is capped at 133 px (header ends at 325 px, panel top 334 px, unchanged), and the row is reached by scrolling the block. This is accepted: the action is rare and the block already scrolls for the locale chips. `scrollWidth` stays 375.
+  - **1280 × 800.** Details open: the block is not capped (192 px of content against a 240 px cap) and grows by 28 px to 220 px; the header ends at 373 px instead of 345 px. With the panel open the block is at its 160 px cap either way (header ends at 313 px, panel at 506 px).
+  - Details closed, nothing changes at either width, and the read-only header is untouched.
+- **The row is left out when neither button shows** (no notes, only rests, or notes at both ends such as c and c2), so the block has no empty row.
+- **Down first, then up**, as in the old template. Labels as in the old app with a plain hyphen-minus: `Octave -` / `Octave +`, `Oktáv -` / `Oktáv +`.
+- **Range rule, ported exactly.** Up: c..b → c1..b1, c1 → c2, d1 → d2, e1 → e2. Down is its inverse. A direction is allowed when the song has at least one non-rest note and every non-rest note is in that direction's map (old `canTransposeUp/Down`). So f1, g1, a1, b1, c2, d2, e2 block Up, and c..b block Down.
+- **`shiftOctave` returns the same song object when the move is not allowed.** The old `transposeSong` would move the notes it could and leave the rest, which would wreck a song; the old UI never called it then. Returning `song` unchanged makes the pure function safe on its own. The component only calls it from a shown button.
+- **Pure function, immutable.** New song, new `entries` array, new entry and note objects for moved notes; the rest note objects may be reused. It never mutates its input (the old code mutated in place).
+- **Selection stays.** The entry count does not change, so `SongDraft.update` keeps the selection and the panel's tine keyboard shows the moved notes.
+- **Buttons update after every change**: they are `computed` from the draft song, so adding g1 with the tine keyboard hides Octave + at once, and removing it brings it back.
+- **Button look**: keep the old look (`#e8f0fe` background, `#b0c4de` border, 6 px radius, 13 px text, hover `#d0e2fd`) but with `padding: 2px 12px` instead of `6px 14px`, so the row (23 px) matches the chips' height instead of adding 8 px to the block.
+- **Styles stay within budget.** `score-page.scss` and `score-page.editing.scss` are not touched. The new rules go in `song-details.scss` (1.57 kB → about 1.9 kB).
+
+## Non-goals
+
+- Transposing by anything but an octave, or a single entry or selection.
+- Moving the octave of notes outside the kalimba (not possible: `NoteName` has only the 17 tines).
+- Keyboard shortcuts for the buttons. Undo (there is none in the editor; the opposite button or Reset does it).
+
+## Behavior
+
+1. **Pure functions** in the new `src/app/editor/song-octave.ts`:
+   - `type OctaveDirection = 'up' | 'down'`.
+   - `canShiftOctave(song, direction): boolean`: true when `song.entries` has at least one note whose `note` is not `'rest'`, and every such note is in that direction's map (see Decisions). Entries with an empty `notes` array count as no notes.
+   - `shiftOctave(song, direction): Song`: when `canShiftOctave` is false, returns `song` itself. Otherwise returns `{ ...song, entries }` where every entry is `{ ...entry, notes }` and every non-rest note is `{ ...note, note: map[note.note] }`. Note order, `time`, `lyrics`, entry flags and every song field are kept. Rests are unchanged. The input is not mutated (tests deep-freeze it).
+2. **Placement.** In edit mode with Details open, `app-song-details` has, in order: `div.song-details-fields`, `div.song-details-flags`, `div.song-details-octave` (only when at least one direction is allowed), then the three `div.song-details-chips`. The read-only page and edit mode with Details closed have no `.octave-button` anywhere, and `.title-controls` is unchanged (`done-button`, `details-button`, `lyrics-button`, `app-save-controls`).
+3. **Buttons.** `div.song-details-octave` holds `button.octave-button[type=button][data-direction=down]` when down is allowed, then `button.octave-button[type=button][data-direction=up]` when up is allowed, and nothing else. Texts from new translation keys `editor.octave-down` / `editor.octave-up`: en `Octave -` / `Octave +`, hu `Oktáv -` / `Oktáv +`.
+4. **Click.** A button calls `draft.update((song) => shiftOctave(song, direction))`. The score redraws at once (the `.note-image` classes change), lyrics stay, the "Unsaved changes" pill shows. Up then down gives a clean draft again (no pill). The selected entry stays selected and the panel's active tines are its moved notes.
+5. **Visibility follows the draft** after every change: a move, a tine toggle, anything else. Example: `c1, rest, d1+e1, e1`: both buttons; after Up only Octave -; after Down twice only Octave +.
+6. **Save** stores the moved notes. Done afterwards shows them in the read-only score.
+
+## Design
+
+| File                                            | Change                                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/editor/song-octave.ts`                 | Stub exists (throws `Not implemented`). Implement `canShiftOctave` and `shiftOctave` per Behavior 1. Keep one `up` map (`Partial<Record<NoteName, NoteName>>`) and derive `down` from it.                                                                                                                                         |
+| `src/app/editor/song-details/song-details.ts`   | Import from `../song-octave`. `canUp = computed(() => canShiftOctave(this.song(), 'up'))`, `canDown` likewise. `shift(direction: OctaveDirection)` calls `this.draft().update((song) => shiftOctave(song, direction))`. Header comment line for feature 13.                                                                       |
+| `src/app/editor/song-details/song-details.html` | After `div.song-details-flags`: `@if (canDown() \|\| canUp()) { <div class="song-details-octave"> @if (canDown()) {down button} @if (canUp()) {up button} </div> }`. Header comment for feature 13.                                                                                                                               |
+| `src/app/editor/song-details/song-details.scss` | `.song-details-octave { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }`. `.octave-button { font: inherit; font-size: 13px; padding: 2px 12px; border: 1px solid #b0c4de; border-radius: 6px; background: #e8f0fe; cursor: pointer; &:hover { background: #d0e2fd; } }`. Header comment line for feature 13. |
+| `src/app/i18n/translations.ts`                  | `editor.octave-down` and `editor.octave-up` after `editor.parked` in both `en` and `hu` (values in Behavior 3).                                                                                                                                                                                                                   |
+
+The trial implementation was about 40 lines of TypeScript, 15 of template, 18 of SCSS.
+
+## Test plan
+
+| File                                                            | Covers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/app/editor/song-octave.spec.ts` (new)                      | Behavior 1: each tine allowed / blocked per direction, a blocking note inside a chord, rests ignored, no notes and only rests, c1–e1 both ways; up and down maps for every mapped note; chords in order with time and lyrics; rests and every entry/song field kept; not mutating (deep-frozen input); up then down round trip; same object back when not allowed.                                                                                                                                                                                                                                                                                                                                                             |
+| `src/app/score/score-page/score-page.octave.spec.ts` (new)      | Behavior 2–6 through the router harness with a fake source and its own fixtures (`octave-fixture`: c1 with lyrics, a rest, a d1+e1 chord with `startsRepeat`, e1 with `endsBar`, `phrases: [2]`; `rests-fixture`; score fixtures one (neither way) and two (up only)): no buttons read-only or with Details closed; row position and button order, type, `data-direction`; en and hu labels; gone with Details closed and after Done; only Octave + for fixture two; no row for fixture one and the rests fixture; visibility after each move and after a tine toggle; score redraw, lyrics kept, pill; clean after up then down; saved document; saved chord and read-only score after Done; selection and active tines kept. |
+| `src/app/score/score-page/score-page.details.spec.ts` (changed) | The feature 9 "fields, checkboxes and chip groups, in order" test now expects `div.song-details-octave` after the flags, since its fixture (fixture two) can move up.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+
+Before implementation: 58 of 1300 tests fail (`Not implemented` from the stub, and no `.song-details-octave` / `.octave-button` in the DOM); 1242 pass. The trial implementation passed all 1300, with lint clean and `npm run build` free of warnings.
+
+## Acceptance criteria
+
+- [ ] `npm test` passes (all 1300 tests), with the test files unchanged.
+- [ ] `npm run lint` passes with no new problems compared with `HEAD`.
+- [ ] `npm run build` passes with no warning (no style budget warning; `song-details.scss` about 1.9 kB). `score-page.scss` and `score-page.editing.scss` are unchanged.
+- [ ] `npx prettier --check src` passes.
+- [ ] Manual, 375 × 667 (device toolbar), `http://localhost:4200/hu/song/tavaszi-szel-vizet-araszt`: Szerkesztés. The header looks as before (no octave button). Open "Adatok ▾": the block is as tall as before (about 200 px), and an "Oktáv +" button sits on its own line under the checkboxes, with no "Oktáv -" (the song has a and b). Click it: the first notes become C with two dots (c2, d2, e2), the pill shows, and the button is replaced by "Oktáv -". Click that: the score is back and the pill is gone. No horizontal page scroll.
+- [ ] Manual, same page, select an entry with Adatok open: the panel opens, the Adatok block scrolls to show the octave row, and clicking it keeps the same entry selected with its moved notes lit on the tine keyboard.
+- [ ] Manual, `http://localhost:4200/hu/song/tavaszi-szel-vizet-araszt-ketszolamu` (it spans c to e2): Adatok shows no octave row.

@@ -1,5 +1,7 @@
 // Milestone 2, feature 9 "Song details": the old .edit-meta-row and .edit-tags-row, capped so the
 // sticky header leaves the score visible. Spec: docs/milestones/02-editor/09-song-details.md
+// Milestone 2, feature 13 "Octave up and down": the Octave row, as low as the chips.
+// Spec: docs/milestones/02-editor/13-octave-up-and-down.md
 :host {
   display: block;
   max-height: 30vh;
@@ -52,6 +54,27 @@
   &.song-details-input--invalid {
     border-color: #dc3545;
     outline-color: #dc3545;
+  }
+}
+
+.song-details-octave {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.octave-button {
+  font: inherit; // button reset
+  font-size: 13px;
+  padding: 2px 12px;
+  border: 1px solid #b0c4de;
+  border-radius: 6px;
+  background: #e8f0fe;
+  cursor: pointer;
+
+  &:hover {
+    background: #d0e2fd;
   }
 }
 

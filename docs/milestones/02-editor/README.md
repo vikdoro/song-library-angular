@@ -164,7 +164,7 @@ The song's phrases are shown as numbered lines with character counts and can be 
 
 ## 13. Octave up and down
 
-Status: todo
+Status: done
 
 Two buttons move every note in the song by an octave.
 

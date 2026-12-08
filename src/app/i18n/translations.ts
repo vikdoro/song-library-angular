@@ -2,6 +2,8 @@
 // Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md
 // Milestone 2, feature 12 "Phrase editor": the phrase keys.
 // Spec: docs/milestones/02-editor/12-phrase-editor.md
+// Milestone 2, feature 13 "Octave up and down": the octave button keys.
+// Spec: docs/milestones/02-editor/13-octave-up-and-down.md
 import { DEFAULT_LANG, isLang, Lang } from './lang';
 
 // `en` defines the keys; `hu` must provide every one of them.
@@ -51,6 +53,8 @@ const en = {
   'editor.break-after-bar': 'Break after bar',
   'editor.published': 'Published',
   'editor.parked': 'Parked',
+  'editor.octave-down': 'Octave -',
+  'editor.octave-up': 'Octave +',
   'editor.tags': 'Tags:',
   'editor.origin': 'Origin:',
   'editor.locale': 'Language:',
@@ -115,6 +119,8 @@ const hu: Record<TranslationKey, string> = {
   'editor.break-after-bar': 'Sortörés ütemvégen',
   'editor.published': 'Közzétéve',
   'editor.parked': 'Félretéve',
+  'editor.octave-down': 'Oktáv -',
+  'editor.octave-up': 'Oktáv +',
   'editor.tags': 'Címkék:',
   'editor.origin': 'Eredet:',
   'editor.locale': 'Nyelv:',
