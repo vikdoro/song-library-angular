@@ -61,7 +61,11 @@ async function setup() {
   });
   harness = await RouterTestingHarness.create();
   router = TestBed.inject(Router);
+  // jsdom has no layout; focusing the syllable field scrolls by measuring (feature 11).
+  vi.spyOn(window, 'scrollBy').mockImplementation(() => undefined);
 }
+
+afterEach(() => vi.restoreAllMocks());
 
 async function settle() {
   await harness.fixture.whenStable();

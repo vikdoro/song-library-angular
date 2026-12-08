@@ -72,6 +72,8 @@ beforeEach(async () => {
   });
   harness = await RouterTestingHarness.create();
   vi.spyOn(window, 'confirm').mockReturnValue(true);
+  // jsdom has no layout; focusing the syllable field scrolls by measuring (feature 11).
+  vi.spyOn(window, 'scrollBy').mockImplementation(() => undefined);
 });
 
 afterEach(() => vi.restoreAllMocks());

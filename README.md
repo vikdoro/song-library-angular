@@ -2,6 +2,18 @@
 
 A song library for the kalimba: an Angular port of an existing app. This repository contains demo songs only.
 
+## Using the app
+
+The song list shows the demo songs in the page's language (`/en` or `/hu`): published songs first, then drafts under "In Progress". Open a song to read its score. A4 is the default layout; add `?size=a5` to the address for A5.
+
+**Editing.** Edit opens the editor on a copy of the song, and Done goes back to the score. Click an entry (a note, a chord or a rest) to open its panel: the tine keyboard adds and removes notes, the time buttons set its length, and the checkboxes set bar ends, repeats, hidden entries, row breaks, sections and phrase breaks. The field under the selected entry edits its syllable. The title is edited in place; Details holds the time signature, row length, BPM, Published and the other song settings, tags and octave buttons; Lyrics lays pasted lyrics onto the notes and splits and joins the phrases.
+
+**Saving.** A change shows "Unsaved changes". Save keeps the song in this browser, and the list marks it "Edited". "Reset to original" in the editor brings back the shipped demo song. Done, Escape, the browser's back button, reloading and closing the tab all ask before unsaved changes are lost.
+
+**Your own songs.** "+ New song" on the list creates a song and opens it in the editor. It is marked "Yours", and "Delete song" in the editor removes it.
+
+Edits and new songs are not sent to any server: they stay in this browser, and clearing the site's data removes them.
+
 ## Requirements
 
 - Node 26 (see `.nvmrc`)

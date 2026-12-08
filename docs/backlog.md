@@ -16,3 +16,4 @@ Items found while planning that belong to later milestones, or to none yet. Thin
 
 - Audio in the score view: play button, tap an entry to set the start, highlight the entry being played. Decide together with the play-along player.
 - Draw section labels (`sectionLabel`) above their rows in the score view; the old app never drew them.
+- Time button labels for whole and half notes (`𝅝`, `𝅗𝅥`, `𝅗𝅥.`, `𝅗𝅥r`, `𝅗𝅥.r`; `TIME_OPTIONS` in `src/app/editor/entry-edits.ts`) are Musical Symbols characters that common fonts lack, so they show as empty boxes (seen in Chrome on macOS; the old app's labels, same result). Fix with a font that has them on `.editor-time-btn` (for example Noto Music, subset with Google Fonts' `text=`) or with other labels.

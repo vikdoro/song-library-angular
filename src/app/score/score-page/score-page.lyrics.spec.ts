@@ -71,6 +71,8 @@ beforeEach(async () => {
   location = TestBed.inject(Location);
   router.initialNavigation();
   confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  // jsdom has no layout; focusing the syllable field scrolls by measuring (feature 11).
+  vi.spyOn(window, 'scrollBy').mockImplementation(() => undefined);
 });
 
 afterEach(() => vi.restoreAllMocks());
