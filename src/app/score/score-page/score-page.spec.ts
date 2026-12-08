@@ -108,12 +108,16 @@ describe('score page: title and time signature', () => {
     expect($('.subtitle')).toBeNull();
   });
 
-  it('keeps the empty title controls of the old read-only page (they hold its 8px gap)', async () => {
+  // Milestone 2, feature 3 put the Edit button here:
+  // docs/milestones/02-editor/03-edit-mode-and-entry-selection.md
+  it('holds only the Edit button in the title controls', async () => {
     await open(`/en/song/${KEY_TWO}`);
     const controls = $('.title-container > .title-controls');
     expect(controls).not.toBeNull();
-    expect(controls?.children.length).toBe(0);
-    expect(squash(controls?.textContent)).toBe('');
+    expect(
+      Array.from(controls?.children ?? []).map((c) => c.localName + '.' + c.className),
+    ).toEqual(['button.edit-button']);
+    expect(squash(controls?.textContent)).toBe('Edit');
   });
 
   it('draws the time signature once, in the first row', async () => {

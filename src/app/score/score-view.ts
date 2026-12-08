@@ -8,6 +8,8 @@ import { FIRST_PAGE_ROWS } from '../print/page-sizes';
 /** One entry of a row, with the signs drawn around it. */
 export interface ScoreEntryView {
   entry: Entry;
+  /** The entry's position in `song.entries` (milestone 2, feature 3). */
+  index: number;
   /** `.start-repeat-sign` before the entry. */
   startsRepeat: boolean;
   /** `.end-repeat-sign` after the entry (instead of a bar line). */
@@ -78,9 +80,15 @@ export function verseGroups(verses: readonly string[]): string[][] {
   return groups;
 }
 
-/** The rows of the read-only score at `size`, from computeRows. */
-export function scoreRows(song: Song, size: PrintSize): ScoreRowView[] {
-  const { rows, barEndIndices } = computeRows(song, { size });
+/** The rows of the score at `size`, from computeRows. */
+// `editing` (one bar per row) is milestone 2, feature 3.
+// Spec: docs/milestones/02-editor/03-edit-mode-and-entry-selection.md
+export function scoreRows(
+  song: Song,
+  size: PrintSize,
+  options: { editing?: boolean } = {},
+): ScoreRowView[] {
+  const { rows, barEndIndices } = computeRows(song, { size, editing: options.editing });
   const firstPageRows = FIRST_PAGE_ROWS[size];
   let flatIndex = 0;
 
@@ -89,14 +97,16 @@ export function scoreRows(song: Song, size: PrintSize): ScoreRowView[] {
     pageBreakBefore: rowIndex === firstPageRows,
     showTime: rowIndex === 0,
     entries: row.map((bar, barIndex): ScoreEntryView => {
-      // Outside the editor every bar of a row holds one entry.
+      // Every bar of a row holds one entry.
       const entry = bar[0];
-      const barEnd = barEndIndices.has(flatIndex++);
+      const index = flatIndex++;
+      const barEnd = barEndIndices.has(index);
       const endsRepeat = !!entry.endsRepeat;
       const barDivider = !endsRepeat && barEnd;
       const last = rowIndex === rows.length - 1 && barIndex === row.length - 1;
       return {
         entry,
+        index,
         startsRepeat: !!entry.startsRepeat,
         endsRepeat,
         barDivider,

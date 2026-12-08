@@ -1,5 +1,6 @@
 // Milestone 1, feature 8 "Score page": the framework-free part of the old read-only score.
 // Spec: docs/milestones/01-song-list-and-score-viewer/08-score-page.md
+import { DEMO_SONGS } from '../music/demo/demo-songs';
 import type { Song } from '../music/types';
 import { FIRST_PAGE_ROWS } from '../print/page-sizes';
 import {
@@ -196,5 +197,57 @@ describe('scoreRows', () => {
     const before = structuredClone(fixtureOne);
     scoreRows(fixtureOne, 'a5');
     expect(fixtureOne).toEqual(before);
+  });
+});
+
+// Milestone 2, feature 3 "Edit mode and entry selection".
+// Spec: docs/milestones/02-editor/03-edit-mode-and-entry-selection.md
+describe('scoreRows: entry index and the editing layout', () => {
+  const mennybol = DEMO_SONGS.hu.find((s) => s.key === 'mennybol-az-angyal') as Song;
+  const indices = (rows: ScoreRowView[]) => rows.flatMap((r) => r.entries.map((e) => e.index));
+  const sizes = (rows: ScoreRowView[]) => rows.map((r) => r.entries.length);
+
+  it.each([
+    ['a4', {}],
+    ['a5', {}],
+    ['a4', { editing: true }],
+    ['a5', { editing: true }],
+  ] as const)('gives every entry its flat index (%s, %o)', (size, options) => {
+    const rows = scoreRows(fixtureOne, size, options);
+    expect(indices(rows)).toEqual(fixtureOne.entries.map((_, i) => i));
+    expect(indices(scoreRows(mennybol, size, options))).toEqual(mennybol.entries.map((_, i) => i));
+  });
+
+  it('is the read-only layout with no options, {} or editing: false', () => {
+    const plain = scoreRows(fixtureOne, 'a5');
+    expect(scoreRows(fixtureOne, 'a5', {})).toEqual(plain);
+    expect(scoreRows(fixtureOne, 'a5', { editing: false })).toEqual(plain);
+    expect(sizes(plain)).toEqual([3, 3, 3, 3, 3, 3, 1, 2, 3]);
+  });
+
+  it('lays out one bar per row when editing, ignoring forced row starts', () => {
+    expect(sizes(scoreRows(fixtureOne, 'a5', { editing: true }))).toEqual([3, 3, 3, 3, 3, 3, 3, 3]);
+  });
+
+  it('lays out one bar per row when editing, ignoring the row length (mennybol-az-angyal, A5)', () => {
+    expect(sizes(scoreRows(mennybol, 'a5'))).toEqual([3, 2, 3, 2, 3, 3, 3, 2, 3, 2, 3, 3]);
+    expect(sizes(scoreRows(mennybol, 'a5', { editing: true }))).toEqual([5, 5, 3, 3, 5, 5, 3, 3]);
+    expect(sizes(scoreRows(mennybol, 'a4', { editing: true }))).toEqual([5, 5, 3, 3, 5, 5, 3, 3]);
+  });
+
+  it('keeps the first-page, time, repeat and bar-line flags when editing', () => {
+    const rows = scoreRows(fixtureOne, 'a5', { editing: true });
+    expect(rows.map((r) => r.firstPage)).toEqual(rows.map((_, i) => i < 5));
+    expect(rows.map((r) => r.pageBreakBefore)).toEqual(rows.map((_, i) => i === 5));
+    expect(rows.map((r) => r.showTime)).toEqual(rows.map((_, i) => i === 0));
+    expect(flatWhere(rows, (e) => e.startsRepeat)).toEqual([3]);
+    expect(flatWhere(rows, (e) => e.endsRepeat)).toEqual([8]);
+    expect(flatWhere(rows, (e) => e.barDivider)).toEqual([2, 5, 11, 14, 17, 20, 23]);
+    expect(flatWhere(rows, (e) => e.finalDoubleBar)).toEqual([23]);
+  });
+
+  it('passes the middle C side through when editing', () => {
+    const [first] = scoreRows(fixtureTwo, 'a4', { editing: true })[0].entries;
+    expect(first.entry.middleCSide).toBe('left');
   });
 });

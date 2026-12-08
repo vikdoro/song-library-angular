@@ -1,0 +1,19 @@
+<div class="editor-panel">
+  <div class="editor-panel-header">
+    <span
+      >{{ i18n.t('editor.entry') }} {{ (draft().selectedIndex() ?? 0) + 1 }} /
+      {{ draft().entryCount() }}</span
+    >
+    <div class="editor-panel-nav">
+      <button type="button" class="editor-prev-btn" (click)="draft().selectPrevious()">
+        {{ i18n.t('editor.previous') }}
+      </button>
+      <button type="button" class="editor-next-btn" (click)="draft().selectNext()">
+        {{ i18n.t('editor.next') }}
+      </button>
+    </div>
+    <button type="button" class="editor-close-btn" (click)="draft().clearSelection()">
+      {{ i18n.t('editor.close') }}
+    </button>
+  </div>
+</div>

@@ -31,7 +31,7 @@ The old validator's rules (`scripts/lib/validate-song.mjs`) are ported as a plai
 
 ## 3. Edit mode and entry selection
 
-Status: todo
+Status: done
 
 An Edit button turns the score into an editor on a draft copy of the song, where an entry can be selected and stepped through, and Done goes back to the read-only score.
 

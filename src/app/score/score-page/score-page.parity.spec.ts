@@ -134,7 +134,13 @@ describe('score page: DOM parity with the old read-only score', () => {
       const host = harness.routeNativeElement as HTMLElement;
       const roots = Array.from(host.children);
       expect(roots.map((r) => r.className)).toEqual(['menu-container']);
-      expect(canonicalScoreDom(roots[0]).trim()).toBe(OLD_SCORE_DOM[`${song.key}|${size}`].trim());
+      // Milestone 2, feature 3 added the Edit button, which the old read-only page did not have:
+      // docs/milestones/02-editor/03-edit-mode-and-entry-selection.md
+      const root = roots[0].cloneNode(true) as HTMLElement;
+      const editButtons = root.querySelectorAll('.title-controls > button.edit-button');
+      expect(editButtons.length).toBe(1);
+      editButtons[0].remove();
+      expect(canonicalScoreDom(root).trim()).toBe(OLD_SCORE_DOM[`${song.key}|${size}`].trim());
     });
   }
 });

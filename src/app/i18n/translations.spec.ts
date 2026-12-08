@@ -11,6 +11,13 @@ const EXPECTED: Record<string, { hu: string; en: string }> = {
   'songs.drafts-header': { hu: 'Folyamatban', en: 'In Progress' },
   'song.not-found': { hu: 'Ez a dal nem található.', en: 'This song could not be found.' },
   'song.back-to-list': { hu: 'Vissza a dalokhoz', en: 'Back to the song list' },
+  // Milestone 2, feature 3: docs/milestones/02-editor/03-edit-mode-and-entry-selection.md
+  'editor.edit': { hu: 'Szerkesztés', en: 'Edit' },
+  'editor.done': { hu: 'Kész', en: 'Done' },
+  'editor.entry': { hu: 'Elem', en: 'Entry' },
+  'editor.previous': { hu: '← előző', en: '← prev' },
+  'editor.next': { hu: 'következő →', en: 'next →' },
+  'editor.close': { hu: '× Bezárás', en: '× Close' },
 };
 
 describe('translations', () => {

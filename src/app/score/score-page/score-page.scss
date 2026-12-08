@@ -1,4 +1,7 @@
-// Ported from the read-only rules of the old KalimbaPrintSong.vue (milestone 1, feature 8).
+// Ported from the read-only rules of the old KalimbaPrintSong.vue (milestone 1, feature 8),
+// plus the edit-mode rules of the score itself (milestone 2, feature 3). Declarations of the old
+// file that had no effect (overridden, repeated, or flex layout on an empty element) are left out
+// to fit the style budget.
 .first-page-row {
   margin-bottom: 6px;
 
@@ -37,11 +40,47 @@
   break-inside: avoid;
   break-after: avoid;
 
+  &--editing {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #fff;
+    padding-top: 8px;
+    border-bottom: 1px solid #eee;
+  }
+
   .title-controls {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-top: 8px;
+  }
+}
+
+// The old inline songContainerStyle of the editor, as classes.
+.song-container--editing {
+  padding: 16px 48px 16px;
+  box-sizing: border-box;
+}
+
+.song-container--panel-open {
+  padding-bottom: 280px;
+}
+
+// The old .preview-button look.
+.edit-button,
+.done-button {
+  padding: 6px 14px;
+  font-size: 13px;
+  border: 1px solid #b0c4de;
+  border-radius: 6px;
+  background: #e8f0fe;
+  cursor: pointer;
+}
+
+@media print {
+  .edit-button {
+    display: none;
   }
 }
 
@@ -73,17 +112,11 @@ h1 {
   .time {
     position: absolute;
     top: 0;
-    height: 242px;
-    height: auto;
     left: -12px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     font-size: 12px;
-
-    @media (max-width: 720px) {
-      left: -12px;
-    }
 
     .time-divider {
       border-bottom: 1px solid black;
@@ -108,6 +141,17 @@ h1 {
         display: flex;
         position: relative;
         border-radius: 4px;
+
+        &.entry-editable {
+          cursor: pointer;
+          &:hover {
+            outline: 2px dashed #aaa;
+          }
+        }
+
+        &.entry-selected {
+          outline: 2px solid #007bff !important;
+        }
       }
 
       .bar-divider-container {
@@ -119,7 +163,6 @@ h1 {
       .bar-divider {
         height: 100%;
         border-left: 1px solid rgba(0, 0, 0, 0.5);
-        margin: 0 16px;
         margin: 0;
       }
 
@@ -194,10 +237,6 @@ h1 {
 
       .second-bar-divider {
         height: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        align-items: center;
         border-left: 1px solid rgba(0, 0, 0, 0.5);
         margin: 0 6px;
       }
