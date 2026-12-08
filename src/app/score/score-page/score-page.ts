@@ -10,14 +10,18 @@
 // Spec: docs/milestones/02-editor/07-insert-and-delete-entries.md
 // Milestone 2, feature 8 "Bars, repeats, row breaks and sections": the list of forced row starts.
 // Spec: docs/milestones/02-editor/08-bars-repeats-row-breaks-and-sections.md
-import { Component, computed, effect, inject, linkedSignal, resource } from '@angular/core';
+// Milestone 2, feature 9 "Song details": the title field and the Details toggle.
+// Spec: docs/milestones/02-editor/09-song-details.md
+import { Component, computed, effect, inject, linkedSignal, resource, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { EditorPanel } from '../../editor/editor-panel/editor-panel';
 import { forcedRowStarts } from '../../editor/entry-edits';
 import { SaveControls } from '../../editor/save-controls/save-controls';
+import { SongDetails } from '../../editor/song-details/song-details';
 import { SongDraft } from '../../editor/song-draft';
+import { setTitle } from '../../editor/song-edits';
 import type { LeaveGuarded } from '../../editor/unsaved-changes.guard';
 import { I18n } from '../../i18n/i18n';
 import { SongStore } from '../../music/store/song-store';
@@ -28,7 +32,7 @@ import { printSizeFromQuery, scoreRows, timeSignature, verseGroups } from '../sc
 /** The page at `/:lang/song/:key`: the score (read-only or in the editor), or "not found". */
 @Component({
   selector: 'app-score-page',
-  imports: [EditorPanel, KalimbaEntry, RouterLink, SaveControls],
+  imports: [EditorPanel, KalimbaEntry, RouterLink, SaveControls, SongDetails],
   templateUrl: './score-page.html',
   styleUrls: ['./score-page.scss', './score-page.editing.scss'],
   host: {
@@ -78,6 +82,8 @@ export class ScorePage implements LeaveGuarded {
     computation: () => null,
   });
   protected readonly editing = computed(() => this.draft() !== null);
+  /** The Details block of the editor header is open. */
+  protected readonly detailsOpen = signal(false);
   protected readonly shown = computed(() => this.draft()?.song() ?? this.song());
 
   protected readonly rows = computed(() => {
@@ -112,7 +118,18 @@ export class ScorePage implements LeaveGuarded {
 
   protected startEditing(): void {
     const song = this.song();
-    if (song) this.draft.set(new SongDraft(song));
+    if (!song) return;
+    this.detailsOpen.set(false);
+    this.draft.set(new SongDraft(song));
+  }
+
+  protected toggleDetails(): void {
+    this.detailsOpen.update((open) => !open);
+  }
+
+  protected setTitle(event: Event): void {
+    const title = (event.target as HTMLInputElement).value;
+    this.draft()?.update((song) => setTitle(song, title));
   }
 
   protected done(): void {

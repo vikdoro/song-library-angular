@@ -4,10 +4,17 @@
 // Milestone 2, feature 8 "Bars, repeats, row breaks and sections": the padding and the list of
 // forced row starts (the old .edit-meta-row look).
 // Spec: docs/milestones/02-editor/08-bars-repeats-row-breaks-and-sections.md
+// Milestone 2, feature 9 "Song details": the wrapping controls, the title field and the Details
+// button. Spec: docs/milestones/02-editor/09-song-details.md
 
 // The panel is capped at 50vh (editor-panel.scss), so this always lets the last row scroll clear.
 .song-container--panel-open {
   padding-bottom: 50vh;
+}
+
+// The panel takes the bottom half, so the Details block (30vh) gets less to leave some score.
+.song-container--panel-open app-song-details {
+  max-height: 20vh;
 }
 
 .forced-row-starts {
@@ -17,6 +24,39 @@
   gap: 4px 12px;
   margin-top: 8px;
   font-size: 14px;
+}
+
+.title-container--editing .title-controls {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+// Stretched, so the field is sized by the header: a fixed width would widen the page on a phone.
+.title-container--editing h1 {
+  align-self: stretch;
+  text-align: center;
+}
+
+.edit-title-input {
+  font: inherit;
+  text-align: center;
+  width: 100%;
+  max-width: 300px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+
+// The Done button's look.
+.details-button {
+  padding: 6px 14px;
+  font-size: 13px;
+  border: 1px solid #b0c4de;
+  border-radius: 6px;
+  background: #e8f0fe;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .insert-btn-wrap {

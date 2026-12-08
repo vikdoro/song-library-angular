@@ -165,7 +165,7 @@ describe('editing: edit mode', () => {
     const controls = $('.title-container > .title-controls');
     expect(
       Array.from(controls?.children ?? []).map((c) => c.localName + '.' + c.className),
-    ).toEqual(['button.done-button', 'app-save-controls.']); // Save controls: feature 5
+    ).toEqual(['button.done-button', 'button.details-button', 'app-save-controls.']); // Save: feature 5, Details: feature 9
     expect((controls?.children[0] as HTMLButtonElement).type).toBe('button');
     expect(squash(controls?.children[0].textContent)).toBe(text);
   });

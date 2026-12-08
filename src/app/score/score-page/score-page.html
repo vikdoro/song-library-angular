@@ -7,13 +7,33 @@
         [class.song-container--panel-open]="(draft()?.selectedIndex() ?? null) !== null"
       >
         <div class="title-container" [class.title-container--editing]="editing()">
-          <!-- No whitespace between the title and the subtitle: it would widen the gap. -->
-          <!-- prettier-ignore -->
-          <h1>{{ song.title }}@if (song.subtitle) {<span class="subtitle"> ({{ song.subtitle }})</span>}</h1>
+          @if (draft(); as d) {
+            <h1>
+              <input
+                type="text"
+                class="edit-title-input"
+                [value]="d.song().title"
+                [attr.aria-label]="i18n.t('editor.title')"
+                (input)="setTitle($event)"
+              />
+            </h1>
+          } @else {
+            <!-- No whitespace between the title and the subtitle: it would widen the gap. -->
+            <!-- prettier-ignore -->
+            <h1>{{ song.title }}@if (song.subtitle) {<span class="subtitle"> ({{ song.subtitle }})</span>}</h1>
+          }
           <div class="title-controls">
             @if (draft(); as d) {
               <button type="button" class="done-button" (click)="done()">
                 {{ i18n.t('editor.done') }}
+              </button>
+              <button
+                type="button"
+                class="details-button"
+                [attr.aria-expanded]="detailsOpen()"
+                (click)="toggleDetails()"
+              >
+                {{ i18n.t('editor.details') }} {{ detailsOpen() ? '▴' : '▾' }}
               </button>
               <app-save-controls
                 [draft]="d"
@@ -27,6 +47,11 @@
               </button>
             }
           </div>
+          @if (draft(); as d) {
+            @if (detailsOpen()) {
+              <app-song-details [draft]="d" />
+            }
+          }
           @if (rowStarts(); as rs) {
             @if (rs.a4.length || rs.a5.length) {
               <div class="forced-row-starts">

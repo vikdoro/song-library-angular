@@ -1,0 +1,89 @@
+// Milestone 2, feature 9 "Song details": the old .edit-meta-row and .edit-tags-row, capped so the
+// sticky header leaves the score visible. Spec: docs/milestones/02-editor/09-song-details.md
+:host {
+  display: block;
+  max-height: 30vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  width: 100%;
+  max-width: 600px;
+  margin-top: 8px;
+}
+
+.song-details-fields,
+.song-details-flags,
+.song-details-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 6px;
+}
+
+.song-details-chips {
+  gap: 6px;
+}
+
+.song-details-field,
+.song-details-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.song-details-flag {
+  cursor: pointer;
+}
+
+.song-details-field input {
+  font: inherit;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 3px 6px;
+  width: 5em;
+
+  &[type='number'] {
+    width: 4em;
+  }
+
+  &.song-details-input--invalid {
+    border-color: #dc3545;
+    outline-color: #dc3545;
+  }
+}
+
+.song-details-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tag-chip {
+  font: inherit; // button reset
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  border: 1px solid #ccc;
+  background: #f5f5f5;
+  color: #666;
+  cursor: pointer;
+  user-select: none;
+
+  &--active {
+    background: #007bff;
+    border-color: #007bff;
+    color: #fff;
+  }
+
+  &--origin.tag-chip--active {
+    background: #6f42c1;
+    border-color: #6f42c1;
+  }
+
+  &--locale.tag-chip--active {
+    background: #28a745;
+    border-color: #28a745;
+  }
+}

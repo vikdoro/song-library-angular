@@ -51,6 +51,18 @@ const EXPECTED: Record<string, { hu: string; en: string }> = {
   'editor.section-label': { hu: 'Szakasz neve', en: 'Section label' },
   'editor.row-starts-a4': { hu: 'Új sorok (A4):', en: 'New rows (A4):' },
   'editor.row-starts-a5': { hu: 'Új sorok (A5):', en: 'New rows (A5):' },
+  // Milestone 2, feature 9: docs/milestones/02-editor/09-song-details.md
+  'editor.title': { hu: 'Cím', en: 'Title' },
+  'editor.details': { hu: 'Adatok', en: 'Details' },
+  'editor.time-signature': { hu: 'Ütemmutató:', en: 'Time:' },
+  'editor.row-length': { hu: 'Sorhossz:', en: 'Row length:' },
+  'editor.bpm': { hu: 'Tempó (BPM):', en: 'BPM:' },
+  'editor.break-after-bar': { hu: 'Sortörés ütemvégen', en: 'Break after bar' },
+  'editor.published': { hu: 'Közzétéve', en: 'Published' },
+  'editor.parked': { hu: 'Félretéve', en: 'Parked' },
+  'editor.tags': { hu: 'Címkék:', en: 'Tags:' },
+  'editor.origin': { hu: 'Eredet:', en: 'Origin:' },
+  'editor.locale': { hu: 'Nyelv:', en: 'Language:' },
 };
 
 describe('translations', () => {
@@ -76,10 +88,13 @@ describe('translations', () => {
     expect(translations.en[key as keyof typeof translations.en]).toBe(text.en);
   });
 
-  it('carries no Parked group or booklet texts in milestone 1', () => {
-    const keys = Object.keys(translations.en);
+  // The editor's Parked checkbox (milestone 2, feature 9) is the only Parked text allowed.
+  it('carries no Parked group or booklet texts', () => {
+    const others = (lang: 'hu' | 'en') =>
+      Object.entries(translations[lang]).filter(([k]) => k !== 'editor.parked');
+    const keys = others('en').map(([k]) => k);
     expect(keys.filter((k) => /parked|^guide\.|^cover\.|^toc\.|^copyright\./.test(k))).toEqual([]);
-    const all = JSON.stringify(translations);
+    const all = JSON.stringify([others('hu'), others('en')]);
     expect(all).not.toMatch(/Parked|Félretéve|Kft\.|Budapest/);
   });
 });

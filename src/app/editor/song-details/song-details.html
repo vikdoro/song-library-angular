@@ -1,0 +1,115 @@
+<div class="song-details-fields">
+  <label class="song-details-field">
+    <span>{{ i18n.t('editor.time-signature') }}</span>
+    <input
+      type="text"
+      class="song-details-time"
+      placeholder="4/4"
+      [value]="song().time"
+      [class.song-details-input--invalid]="invalid().time"
+      [attr.aria-invalid]="invalid().time ? 'true' : null"
+      (input)="onText('time', $event)"
+    />
+  </label>
+  <label class="song-details-field">
+    <span>{{ i18n.t('editor.row-length') }}</span>
+    <input
+      type="number"
+      class="song-details-row-length"
+      min="1"
+      step="1"
+      [value]="song().rowLength ?? ''"
+      [class.song-details-input--invalid]="invalid().rowLength"
+      [attr.aria-invalid]="invalid().rowLength ? 'true' : null"
+      (input)="onText('rowLength', $event)"
+    />
+  </label>
+  <label class="song-details-field">
+    <span>{{ i18n.t('editor.bpm') }}</span>
+    <input
+      type="number"
+      class="song-details-bpm"
+      min="1"
+      placeholder="75"
+      [value]="song().bpm ?? ''"
+      [class.song-details-input--invalid]="invalid().bpm"
+      [attr.aria-invalid]="invalid().bpm ? 'true' : null"
+      (input)="onText('bpm', $event)"
+    />
+  </label>
+</div>
+
+<div class="song-details-flags">
+  <label class="song-details-flag">
+    <input
+      type="checkbox"
+      data-field="breakAfterBar"
+      [checked]="song().breakAfterBar !== false"
+      (change)="setFlag('breakAfterBar', $event)"
+    />
+    {{ i18n.t('editor.break-after-bar') }}
+  </label>
+  <label class="song-details-flag">
+    <input
+      type="checkbox"
+      data-field="published"
+      [checked]="song().published"
+      (change)="setPublished($event)"
+    />
+    {{ i18n.t('editor.published') }}
+  </label>
+  <label class="song-details-flag">
+    <input
+      type="checkbox"
+      data-field="parked"
+      [checked]="!!song().parked"
+      (change)="setFlag('parked', $event)"
+    />
+    {{ i18n.t('editor.parked') }}
+  </label>
+</div>
+
+<div class="song-details-chips" data-group="tags">
+  <span class="song-details-label">{{ i18n.t('editor.tags') }}</span>
+  @for (chip of tagChips(); track chip) {
+    <button
+      type="button"
+      class="tag-chip"
+      [class.tag-chip--active]="hasTag(song(), chip)"
+      [attr.aria-pressed]="hasTag(song(), chip)"
+      (click)="toggleTag(chip)"
+    >
+      {{ chip }}
+    </button>
+  }
+</div>
+
+<div class="song-details-chips" data-group="origin">
+  <span class="song-details-label">{{ i18n.t('editor.origin') }}</span>
+  @for (chip of originChips(); track chip) {
+    <button
+      type="button"
+      class="tag-chip tag-chip--origin"
+      [class.tag-chip--active]="hasChoice(song(), 'origin', chip)"
+      [attr.aria-pressed]="hasChoice(song(), 'origin', chip)"
+      (click)="toggleChoice('origin', chip)"
+    >
+      {{ chip }}
+    </button>
+  }
+</div>
+
+<div class="song-details-chips" data-group="locale">
+  <span class="song-details-label">{{ i18n.t('editor.locale') }}</span>
+  @for (chip of localeChips(); track chip) {
+    <button
+      type="button"
+      class="tag-chip tag-chip--locale"
+      [class.tag-chip--active]="hasChoice(song(), 'locale', chip)"
+      [attr.aria-pressed]="hasChoice(song(), 'locale', chip)"
+      (click)="toggleChoice('locale', chip)"
+    >
+      {{ chip }}
+    </button>
+  }
+</div>

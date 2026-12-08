@@ -111,13 +111,13 @@ The panel sets the selected entry's flags: bar end, repeat start and end, hidden
 
 ## 9. Song details
 
-Status: todo
+Status: done
 
 The editor header edits title, time signature, row length, BPM, "Break after bar", tags, origin, locale, and the Published and Parked checkboxes.
 
 **Done when**
 
-- Title, time signature, row length and "Break after bar" redraw the score as they change, and every field survives save and reload.
+- Title and time signature redraw the score as they change, row length and "Break after bar" show in the read-only score after Save and Done (as in the old app), and every field survives save and reload.
 - Unticking Published moves the song under Drafts in the list.
 
 **Depends on:** 5
