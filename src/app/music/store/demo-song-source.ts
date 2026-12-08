@@ -1,5 +1,6 @@
 // Milestone 1, feature 4 "Song store".
 // Spec: docs/milestones/01-song-list-and-score-viewer/04-song-store.md
+// Milestone 2, feature 1 added `reset`: docs/milestones/02-editor/01-local-edits-in-the-song-store.md
 import { DEMO_SONGS, SongFolder } from '../demo/demo-songs';
 import { Song } from '../types';
 import { NotSupportedError, SongSource, StoredSong } from './song-source';
@@ -35,6 +36,10 @@ export class DemoSongSource implements SongSource {
 
   delete(key: string): Promise<void> {
     return notSupported('Deleting');
+  }
+
+  reset(key: string): Promise<void> {
+    return notSupported('Resetting');
   }
   /* eslint-enable @typescript-eslint/no-unused-vars */
 }

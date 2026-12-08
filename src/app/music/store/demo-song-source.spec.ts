@@ -1,5 +1,6 @@
 // Milestone 1, feature 4 "Song store".
 // Spec: docs/milestones/01-song-list-and-score-viewer/04-song-store.md
+// Milestone 2, feature 1 added reset: docs/milestones/02-editor/01-local-edits-in-the-song-store.md
 import { DEMO_SONGS } from '../demo/demo-songs';
 import { Song } from '../types';
 import { DemoSongSource } from './demo-song-source';
@@ -89,6 +90,11 @@ describe('DemoSongSource', () => {
         (s: DemoSongSource) => s.delete('ode-to-joy'),
         /^Deleting songs is not supported yet/,
       ],
+      [
+        'reset',
+        (s: DemoSongSource) => s.reset('ode-to-joy'),
+        /^Resetting songs is not supported yet/,
+      ],
     ] as const)('%s rejects with a NotSupportedError', async (_name, call, message) => {
       const result = call(source);
       expect(result).toBeInstanceOf(Promise);
@@ -101,6 +107,7 @@ describe('DemoSongSource', () => {
       await source.save({ ...newSong('ode-to-joy') }).catch(() => undefined);
       await source.create(newSong('brand-new'), 'en').catch(() => undefined);
       await source.delete('ode-to-joy').catch(() => undefined);
+      await source.reset('ode-to-joy').catch(() => undefined);
       expect(await source.list()).toEqual(before);
     });
   });

@@ -2,10 +2,13 @@
 // Covers the cases of the old app's tests/musicIndex.test.ts against the demo source,
 // and the store's language rule and delegation against a fake source.
 // Spec: docs/milestones/01-song-list-and-score-viewer/04-song-store.md
+// Milestone 2, feature 1 (local edits by default, reset):
+// docs/milestones/02-editor/01-local-edits-in-the-song-store.md
 import { TestBed } from '@angular/core/testing';
 import { SongFolder, DEMO_SONGS } from '../demo/demo-songs';
 import { Song } from '../types';
 import { DemoSongSource } from './demo-song-source';
+import { LOCAL_EDIT_PREFIX, LocalEditsSongSource } from './local-edits-song-source';
 import { NotSupportedError, SongSource, StoredSong } from './song-source';
 import { SONG_SOURCE, SongStore } from './song-store';
 
@@ -48,18 +51,25 @@ class FakeSource implements SongSource {
   async delete(key: string) {
     this.calls.push(['delete', key]);
   }
+  async reset(key: string) {
+    this.calls.push(['reset', key]);
+  }
 }
 
 describe('SongStore with the default (demo) source', () => {
   let store: SongStore;
 
   beforeEach(() => {
+    localStorage.clear();
     TestBed.configureTestingModule({});
     store = TestBed.inject(SongStore);
   });
 
-  it('uses a DemoSongSource when nothing else is provided', () => {
-    expect(TestBed.inject(SONG_SOURCE)).toBeInstanceOf(DemoSongSource);
+  afterEach(() => localStorage.clear());
+
+  it('uses local edits over the demo songs when nothing else is provided', () => {
+    expect(TestBed.inject(SONG_SOURCE)).toBeInstanceOf(LocalEditsSongSource);
+    expect(TestBed.inject(SONG_SOURCE).id).toBe('demo');
   });
 
   // Old musicIndex.test.ts: "includes every song file in <lang>/ and shared/"
@@ -86,10 +96,39 @@ describe('SongStore with the default (demo) source', () => {
     expect(await store.get('no-such-song')).toBeUndefined();
   });
 
-  it('passes on the demo source\'s "not supported yet" errors unchanged', async () => {
-    await expect(store.save(song('ode-to-joy'))).rejects.toBeInstanceOf(NotSupportedError);
+  it('passes on the demo source\'s "not supported yet" errors for create and delete', async () => {
     await expect(store.create(song('brand-new'), 'en')).rejects.toThrow(/not supported yet/);
     await expect(store.delete('ode-to-joy')).rejects.toBeInstanceOf(NotSupportedError);
+  });
+
+  it("keeps a saved demo song in the browser's localStorage, across store instances", async () => {
+    const edited = { ...(await store.get('ode-to-joy'))!.song, title: 'Ode (edited)' };
+    await store.save(edited);
+    expect(JSON.parse(localStorage.getItem(LOCAL_EDIT_PREFIX + 'ode-to-joy')!)).toEqual(edited);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    const later = TestBed.inject(SongStore);
+    expect(later).not.toBe(store);
+    expect(await later.get('ode-to-joy')).toEqual({
+      song: edited,
+      lang: 'en',
+      source: 'demo',
+      edited: true,
+    });
+    const listed = await later.list('en');
+    expect(listed.find((s) => s.song.key === 'ode-to-joy')?.edited).toBe(true);
+    expect(
+      listed.find((s) => s.song.key === 'twinkle-twinkle-little-star')?.edited,
+    ).toBeUndefined();
+  });
+
+  it('resets a saved demo song to the shipped one', async () => {
+    const shipped = await new DemoSongSource().get('ode-to-joy');
+    await store.save({ ...shipped!.song, title: 'Ode (edited)' });
+    await store.reset('ode-to-joy');
+    expect(localStorage.getItem(LOCAL_EDIT_PREFIX + 'ode-to-joy')).toBeNull();
+    expect(await store.get('ode-to-joy')).toEqual(shipped);
   });
 });
 
@@ -150,16 +189,18 @@ describe('SongStore with a fake source swapped in', () => {
     expect(await store.get('missing')).toBeUndefined();
   });
 
-  it('passes save, create and delete to the source', async () => {
+  it('passes save, create, delete and reset to the source', async () => {
     const changed = song('hu-1', 'Changed');
     const created = song('new-song');
     await store.save(changed);
     await store.create(created, 'shared');
     await store.delete('en-2');
+    await store.reset('the water is wide');
     expect(fake.calls).toEqual([
       ['save', changed],
       ['create', created, 'shared'],
       ['delete', 'en-2'],
+      ['reset', 'the water is wide'],
     ]);
   });
 
@@ -168,10 +209,12 @@ describe('SongStore with a fake source swapped in', () => {
     fake.list = () => Promise.reject(failure);
     fake.get = () => Promise.reject(failure);
     fake.save = () => Promise.reject(failure);
+    fake.reset = () => Promise.reject(failure);
     await expect(store.list('en')).rejects.toBe(failure);
     await expect(store.listAll()).rejects.toBe(failure);
     await expect(store.get('en-1')).rejects.toBe(failure);
     await expect(store.save(song('en-1'))).rejects.toBe(failure);
+    await expect(store.reset('en-1')).rejects.toBe(failure);
   });
 
   it('reads the source afresh on every call (no cache)', async () => {

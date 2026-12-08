@@ -50,6 +50,9 @@ class FakeSource implements SongSource {
   delete(): Promise<void> {
     return Promise.reject(new Error('not used'));
   }
+  reset(): Promise<void> {
+    return Promise.reject(new Error('not used'));
+  }
 }
 
 let harness: RouterTestingHarness;

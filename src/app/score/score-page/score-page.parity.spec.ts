@@ -106,6 +106,7 @@ const source: SongSource = {
   save: () => Promise.reject(new Error('not used')),
   create: () => Promise.reject(new Error('not used')),
   delete: () => Promise.reject(new Error('not used')),
+  reset: () => Promise.reject(new Error('not used')),
 };
 
 const CASES = STORED.flatMap(({ song, lang }) =>

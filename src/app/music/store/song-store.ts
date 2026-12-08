@@ -1,16 +1,19 @@
 // Milestone 1, feature 4 "Song store".
 // Spec: docs/milestones/01-song-list-and-score-viewer/04-song-store.md
+// Milestone 2, feature 1 added `reset` and local edits by default:
+// docs/milestones/02-editor/01-local-edits-in-the-song-store.md
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import { Lang } from '../../i18n/lang';
 import { SongFolder } from '../demo/demo-songs';
 import { Song } from '../types';
 import { DemoSongSource } from './demo-song-source';
+import { browserStorage, LocalEditsSongSource } from './local-edits-song-source';
 import { SongSource, StoredSong } from './song-source';
 
-/** The source the store reads and writes. The demo songs unless another source is provided. */
+/** The source the store reads and writes. Demo songs with local edits unless one is provided. */
 export const SONG_SOURCE = new InjectionToken<SongSource>('SONG_SOURCE', {
   providedIn: 'root',
-  factory: () => new DemoSongSource(),
+  factory: () => new LocalEditsSongSource(new DemoSongSource(), browserStorage()),
 });
 
 /** How every screen reads and writes songs. Holds no state: each call goes to the source. */
@@ -42,5 +45,9 @@ export class SongStore {
 
   delete(key: string): Promise<void> {
     return this.source.delete(key);
+  }
+
+  reset(key: string): Promise<void> {
+    return this.source.reset(key);
   }
 }
