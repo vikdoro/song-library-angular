@@ -114,6 +114,15 @@
                       </button>
                     }
                     <app-kalimba-entry [entry]="view.entry" />
+                    @if (draft(); as d) {
+                      @if (d.selectedIndex() === view.index) {
+                        <app-inline-lyrics
+                          [draft]="d"
+                          [index]="view.index"
+                          (moved)="focusLyrics()"
+                        />
+                      }
+                    }
                   </div>
                   @if (view.endsRepeat) {
                     <div class="end-repeat-sign"></div>

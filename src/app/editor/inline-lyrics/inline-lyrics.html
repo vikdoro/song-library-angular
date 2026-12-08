@@ -1,0 +1,12 @@
+<input
+  type="text"
+  class="inline-lyrics-input"
+  autocomplete="off"
+  autocapitalize="off"
+  spellcheck="false"
+  [attr.aria-label]="i18n.t('editor.syllable')"
+  [value]="text()"
+  (input)="onInput($event)"
+  (blur)="onBlur()"
+  (keydown)="onKeydown($event)"
+/>

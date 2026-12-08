@@ -124,7 +124,7 @@ The editor header edits title, time signature, row length, BPM, "Break after bar
 
 ## 10. Inline lyrics
 
-Status: todo
+Status: done
 
 An input under the selected entry edits its syllable, with the trailing-space rule, the double-space shortcut and keyboard moves between entries.
 

@@ -12,12 +12,26 @@
 // Spec: docs/milestones/02-editor/08-bars-repeats-row-breaks-and-sections.md
 // Milestone 2, feature 9 "Song details": the title field and the Details toggle.
 // Spec: docs/milestones/02-editor/09-song-details.md
-import { Component, computed, effect, inject, linkedSignal, resource, signal } from '@angular/core';
+// Milestone 2, feature 10 "Inline lyrics": the syllable field and Enter to focus it.
+// Spec: docs/milestones/02-editor/10-inline-lyrics.md
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  linkedSignal,
+  resource,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { EditorPanel } from '../../editor/editor-panel/editor-panel';
 import { forcedRowStarts } from '../../editor/entry-edits';
+import { InlineLyrics } from '../../editor/inline-lyrics/inline-lyrics';
 import { SaveControls } from '../../editor/save-controls/save-controls';
 import { SongDetails } from '../../editor/song-details/song-details';
 import { SongDraft } from '../../editor/song-draft';
@@ -32,7 +46,7 @@ import { printSizeFromQuery, scoreRows, timeSignature, verseGroups } from '../sc
 /** The page at `/:lang/song/:key`: the score (read-only or in the editor), or "not found". */
 @Component({
   selector: 'app-score-page',
-  imports: [EditorPanel, KalimbaEntry, RouterLink, SaveControls, SongDetails],
+  imports: [EditorPanel, InlineLyrics, KalimbaEntry, RouterLink, SaveControls, SongDetails],
   templateUrl: './score-page.html',
   styleUrls: ['./score-page.scss', './score-page.editing.scss'],
   host: {
@@ -46,6 +60,8 @@ export class ScorePage implements LeaveGuarded {
   private readonly store = inject(SongStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   private readonly key = toSignal(
     this.route.paramMap.pipe(map((params) => params.get('key') ?? '')),
@@ -165,7 +181,10 @@ export class ScorePage implements LeaveGuarded {
     this.draft()?.deleteEntry(index);
   }
 
-  /** Escape closes the panel or leaves the page; the arrows step through the entries. */
+  /**
+   * Escape closes the panel or leaves the page; Enter goes to the lyrics field; the arrows step
+   * through the entries.
+   */
   protected onKeydown(event: KeyboardEvent): void {
     const draft = this.draft();
     const hasSelection = !!draft && draft.selectedIndex() !== null;
@@ -176,14 +195,24 @@ export class ScorePage implements LeaveGuarded {
       return;
     }
 
-    if (!hasSelection || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+    if (!hasSelection || !['Enter', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
     const tag = (event.target as HTMLElement).tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
     event.preventDefault();
-    if (event.key === 'ArrowLeft') draft.selectPrevious();
+    if (event.key === 'Enter') this.focusLyrics();
+    else if (event.key === 'ArrowLeft') draft.selectPrevious();
     else draft.selectNext();
+  }
+
+  /** Focuses the selected entry's lyrics field, once it is rendered. */
+  protected focusLyrics(): void {
+    afterNextRender(
+      () =>
+        this.host.nativeElement.querySelector<HTMLInputElement>('.inline-lyrics-input')?.focus(),
+      { injector: this.injector },
+    );
   }
 
   /** True when there is nothing to lose or the user agrees to lose it. */

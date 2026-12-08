@@ -63,6 +63,8 @@ const EXPECTED: Record<string, { hu: string; en: string }> = {
   'editor.tags': { hu: 'Címkék:', en: 'Tags:' },
   'editor.origin': { hu: 'Eredet:', en: 'Origin:' },
   'editor.locale': { hu: 'Nyelv:', en: 'Language:' },
+  // Milestone 2, feature 10: docs/milestones/02-editor/10-inline-lyrics.md
+  'editor.syllable': { hu: 'Szótag', en: 'Syllable' },
 };
 
 describe('translations', () => {
