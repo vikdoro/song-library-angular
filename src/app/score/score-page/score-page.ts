@@ -4,13 +4,16 @@
 // Spec: docs/milestones/02-editor/03-edit-mode-and-entry-selection.md
 // Milestone 2, feature 5 "Save and reset": the save controls, the saved and the restored song.
 // Spec: docs/milestones/02-editor/05-save-and-reset.md
-import { Component, computed, inject, linkedSignal, resource } from '@angular/core';
+// Milestone 2, feature 6 "Unsaved changes guard": asks before unsaved changes are dropped.
+// Spec: docs/milestones/02-editor/06-unsaved-changes-guard.md
+import { Component, computed, effect, inject, linkedSignal, resource } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { EditorPanel } from '../../editor/editor-panel/editor-panel';
 import { SaveControls } from '../../editor/save-controls/save-controls';
 import { SongDraft } from '../../editor/song-draft';
+import type { LeaveGuarded } from '../../editor/unsaved-changes.guard';
 import { I18n } from '../../i18n/i18n';
 import { SongStore } from '../../music/store/song-store';
 import type { Song } from '../../music/types';
@@ -29,7 +32,7 @@ import { printSizeFromQuery, scoreRows, timeSignature, verseGroups } from '../sc
     '(document:keydown)': 'onKeydown($event)',
   },
 })
-export class ScorePage {
+export class ScorePage implements LeaveGuarded {
   protected readonly i18n = inject(I18n);
   private readonly store = inject(SongStore);
   private readonly router = inject(Router);
@@ -79,13 +82,31 @@ export class ScorePage {
   protected readonly time = computed(() => timeSignature(this.shown()?.time ?? ''));
   protected readonly verseGroups = computed(() => verseGroups(this.shown()?.verses ?? []));
 
+  constructor() {
+    // Only while dirty: a permanent listener can disable the back/forward cache.
+    effect((onCleanup) => {
+      if (!this.draft()?.dirty()) return;
+      const warn = (event: BeforeUnloadEvent) => {
+        event.preventDefault();
+        event.returnValue = true; // older browsers
+      };
+      window.addEventListener('beforeunload', warn);
+      onCleanup(() => window.removeEventListener('beforeunload', warn));
+    });
+  }
+
+  /** Staying on the same song (another language) keeps the draft, so there is nothing to ask. */
+  canLeave(nextKey: string | null): boolean {
+    return nextKey === this.key() || this.confirmDiscard();
+  }
+
   protected startEditing(): void {
     const song = this.song();
     if (song) this.draft.set(new SongDraft(song));
   }
 
   protected done(): void {
-    this.draft.set(null);
+    if (this.confirmDiscard()) this.draft.set(null);
   }
 
   /** The saved song becomes the loaded one, without reading the store again. */
@@ -122,6 +143,11 @@ export class ScorePage {
     event.preventDefault();
     if (event.key === 'ArrowLeft') draft.selectPrevious();
     else draft.selectNext();
+  }
+
+  /** True when there is nothing to lose or the user agrees to lose it. */
+  private confirmDiscard(): boolean {
+    return !this.draft()?.dirty() || window.confirm(this.i18n.t('editor.discard-confirm'));
   }
 
   private backToList(): void {

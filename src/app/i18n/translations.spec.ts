@@ -34,6 +34,10 @@ const EXPECTED: Record<string, { hu: string; en: string }> = {
     en: 'Reset this song to the original? Your changes to it will be lost.',
   },
   'editor.reset-failed': { hu: 'Nem sikerült visszaállítani ✗', en: 'Couldn’t reset ✗' },
+  'editor.discard-confirm': {
+    hu: 'Elveted a nem mentett változásokat?',
+    en: 'Discard unsaved changes?',
+  },
   'songs.edited': { hu: 'Módosítva', en: 'Edited' },
 };
 

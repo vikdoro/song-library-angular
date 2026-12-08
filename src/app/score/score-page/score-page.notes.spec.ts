@@ -392,7 +392,11 @@ describe('notes: keys, store and Done', () => {
     await click(tine('e'));
     await click(timeButton('half'));
     expect(drawn(0).notes).toEqual(['c', 'e']);
+    // Feature 6 asks before dropping unsaved changes; confirm it.
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     await done();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    confirm.mockRestore();
     expect(drawn(0)).toMatchObject({ rest: false, notes: ['c'], images: ['notation/fourth.svg'] });
     await edit();
     await selectEntry(0);

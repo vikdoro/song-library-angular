@@ -303,10 +303,13 @@ describe('save: the controls', () => {
     expect(saveButton()?.disabled).toBe(true);
   });
 
-  it('drops unsaved changes on Done without saving (the prompt is feature 6)', async () => {
+  it('drops unsaved changes on a confirmed Done without saving', async () => {
+    // Feature 6 asks first (docs/milestones/02-editor/06-unsaved-changes-guard.md).
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     await open(`/en/song/${KEY_TWO}`);
     await changeFirstEntry();
     await done();
+    expect(confirm).toHaveBeenCalledTimes(1);
     expect(source.saves).toEqual([]);
     expect(storage.items.size).toBe(0);
     expect(drawn(0)).toEqual(['c']);
@@ -547,6 +550,7 @@ describe('save: validation', () => {
     await changeFirstEntry();
     await click(saveButton());
     expect(messages()).toBeTruthy();
+    vi.spyOn(window, 'confirm').mockReturnValue(true); // feature 6: Done asks first
     await done();
     await edit();
     expect(messages()).toBeNull();

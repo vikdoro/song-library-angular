@@ -25,6 +25,7 @@ const en = {
   'editor.reset': 'Reset to original',
   'editor.reset-confirm': 'Reset this song to the original? Your changes to it will be lost.',
   'editor.reset-failed': 'Couldn’t reset ✗',
+  'editor.discard-confirm': 'Discard unsaved changes?',
 } as const satisfies Record<string, string>;
 
 export type TranslationKey = keyof typeof en;
@@ -53,6 +54,7 @@ const hu: Record<TranslationKey, string> = {
   'editor.reset': 'Eredeti visszaállítása',
   'editor.reset-confirm': 'Visszaállítod a dal eredeti változatát? A módosításaid elvesznek.',
   'editor.reset-failed': 'Nem sikerült visszaállítani ✗',
+  'editor.discard-confirm': 'Elveted a nem mentett változásokat?',
 };
 
 export const translations: Record<Lang, Record<TranslationKey, string>> = { hu, en };

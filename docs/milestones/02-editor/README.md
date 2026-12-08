@@ -71,7 +71,7 @@ A Save button with the "Unsaved changes" pill stores the draft as a local edit a
 
 ## 6. Unsaved changes guard
 
-Status: todo
+Status: done
 
 Every way out of the editor with unsaved changes asks before discarding them.
 
