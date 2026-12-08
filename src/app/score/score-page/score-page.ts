@@ -2,11 +2,14 @@
 // Spec: docs/milestones/01-song-list-and-score-viewer/08-score-page.md
 // Milestone 2, feature 3 "Edit mode and entry selection": Edit and Done, entry selection, keys.
 // Spec: docs/milestones/02-editor/03-edit-mode-and-entry-selection.md
+// Milestone 2, feature 5 "Save and reset": the save controls, the saved and the restored song.
+// Spec: docs/milestones/02-editor/05-save-and-reset.md
 import { Component, computed, inject, linkedSignal, resource } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { EditorPanel } from '../../editor/editor-panel/editor-panel';
+import { SaveControls } from '../../editor/save-controls/save-controls';
 import { SongDraft } from '../../editor/song-draft';
 import { I18n } from '../../i18n/i18n';
 import { SongStore } from '../../music/store/song-store';
@@ -17,7 +20,7 @@ import { printSizeFromQuery, scoreRows, timeSignature, verseGroups } from '../sc
 /** The page at `/:lang/song/:key`: the score (read-only or in the editor), or "not found". */
 @Component({
   selector: 'app-score-page',
-  imports: [EditorPanel, KalimbaEntry, RouterLink],
+  imports: [EditorPanel, KalimbaEntry, RouterLink, SaveControls],
   templateUrl: './score-page.html',
   styleUrl: './score-page.scss',
   host: {
@@ -56,9 +59,14 @@ export class ScorePage {
       (this.stored.status() === 'resolved' && !this.stored.hasValue()),
   );
 
-  // A newly loaded song (the key changed) ends edit mode; a size change does not.
-  protected readonly draft = linkedSignal<Song | undefined, SongDraft | null>({
-    source: this.song,
+  /** The stored song has a local edit. */
+  protected readonly edited = computed(
+    () => this.stored.hasValue() && this.stored.value().edited === true,
+  );
+
+  // Another song (the key changed) ends edit mode; a size change or a save does not.
+  protected readonly draft = linkedSignal<string, SongDraft | null>({
+    source: this.key,
     computation: () => null,
   });
   protected readonly editing = computed(() => this.draft() !== null);
@@ -78,6 +86,17 @@ export class ScorePage {
 
   protected done(): void {
     this.draft.set(null);
+  }
+
+  /** The saved song becomes the loaded one, without reading the store again. */
+  protected onSaved(song: Song): void {
+    if (this.stored.hasValue()) this.stored.set({ ...this.stored.value(), song, edited: true });
+  }
+
+  /** The local edit is gone: leaves edit mode and reads the shipped song. */
+  protected onRestored(): void {
+    this.draft.set(null);
+    this.stored.reload();
   }
 
   protected selectEntry(index: number): void {

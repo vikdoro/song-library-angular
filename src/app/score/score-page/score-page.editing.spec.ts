@@ -165,9 +165,9 @@ describe('editing: edit mode', () => {
     const controls = $('.title-container > .title-controls');
     expect(
       Array.from(controls?.children ?? []).map((c) => c.localName + '.' + c.className),
-    ).toEqual(['button.done-button']);
+    ).toEqual(['button.done-button', 'app-save-controls.']); // Save controls: feature 5
     expect((controls?.children[0] as HTMLButtonElement).type).toBe('button');
-    expect(squash(controls?.textContent)).toBe(text);
+    expect(squash(controls?.children[0].textContent)).toBe(text);
   });
 
   it('makes every entry editable, with nothing selected and no panel', async () => {

@@ -57,7 +57,7 @@ The panel's tine keyboard adds and removes notes on the selected entry, and the 
 
 ## 5. Save and reset
 
-Status: todo
+Status: done
 
 A Save button with the "Unsaved changes" pill stores the draft as a local edit after validating it, "Reset to original" removes the edit, and the song list marks edited songs.
 

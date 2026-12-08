@@ -5,6 +5,7 @@ const en = {
   'app.title': 'Kalimba music',
   'songs.subtitle': 'Kalimba scores for 17-key C kalimba',
   'songs.drafts-header': 'In Progress',
+  'songs.edited': 'Edited',
   'song.not-found': 'This song could not be found.',
   'song.back-to-list': 'Back to the song list',
   'editor.edit': 'Edit',
@@ -14,6 +15,16 @@ const en = {
   'editor.next': 'next →',
   'editor.close': '× Close',
   'editor.time': 'Time:',
+  'editor.save': 'Save',
+  'editor.saving': 'Saving…',
+  'editor.unsaved': 'Unsaved changes',
+  'editor.saved': 'Saved ✓',
+  'editor.save-failed': 'Couldn’t save ✗',
+  'editor.save-errors': 'This song can’t be saved:',
+  'editor.save-warnings': 'Warnings:',
+  'editor.reset': 'Reset to original',
+  'editor.reset-confirm': 'Reset this song to the original? Your changes to it will be lost.',
+  'editor.reset-failed': 'Couldn’t reset ✗',
 } as const satisfies Record<string, string>;
 
 export type TranslationKey = keyof typeof en;
@@ -22,6 +33,7 @@ const hu: Record<TranslationKey, string> = {
   'app.title': 'Kalimba kották',
   'songs.subtitle': 'Kalimba kották 17 hangos C kalimbára',
   'songs.drafts-header': 'Folyamatban',
+  'songs.edited': 'Módosítva',
   'song.not-found': 'Ez a dal nem található.',
   'song.back-to-list': 'Vissza a dalokhoz',
   'editor.edit': 'Szerkesztés',
@@ -31,6 +43,16 @@ const hu: Record<TranslationKey, string> = {
   'editor.next': 'következő →',
   'editor.close': '× Bezárás',
   'editor.time': 'Hossz:',
+  'editor.save': 'Mentés',
+  'editor.saving': 'Mentés…',
+  'editor.unsaved': 'Nem mentett változások',
+  'editor.saved': 'Mentve ✓',
+  'editor.save-failed': 'Nem sikerült menteni ✗',
+  'editor.save-errors': 'A dal nem menthető:',
+  'editor.save-warnings': 'Figyelmeztetések:',
+  'editor.reset': 'Eredeti visszaállítása',
+  'editor.reset-confirm': 'Visszaállítod a dal eredeti változatát? A módosításaid elvesznek.',
+  'editor.reset-failed': 'Nem sikerült visszaállítani ✗',
 };
 
 export const translations: Record<Lang, Record<TranslationKey, string>> = { hu, en };

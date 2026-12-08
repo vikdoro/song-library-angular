@@ -11,10 +11,16 @@
           <!-- prettier-ignore -->
           <h1>{{ song.title }}@if (song.subtitle) {<span class="subtitle"> ({{ song.subtitle }})</span>}</h1>
           <div class="title-controls">
-            @if (editing()) {
+            @if (draft(); as d) {
               <button type="button" class="done-button" (click)="done()">
                 {{ i18n.t('editor.done') }}
               </button>
+              <app-save-controls
+                [draft]="d"
+                [edited]="edited()"
+                (saved)="onSaved($event)"
+                (restored)="onRestored()"
+              />
             } @else {
               <button type="button" class="edit-button" (click)="startEditing()">
                 {{ i18n.t('editor.edit') }}

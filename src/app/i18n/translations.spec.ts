@@ -20,6 +20,21 @@ const EXPECTED: Record<string, { hu: string; en: string }> = {
   'editor.close': { hu: '× Bezárás', en: '× Close' },
   // Milestone 2, feature 4: docs/milestones/02-editor/04-note-and-timing-editing.md
   'editor.time': { hu: 'Hossz:', en: 'Time:' },
+  // Milestone 2, feature 5: docs/milestones/02-editor/05-save-and-reset.md
+  'editor.save': { hu: 'Mentés', en: 'Save' },
+  'editor.saving': { hu: 'Mentés…', en: 'Saving…' },
+  'editor.unsaved': { hu: 'Nem mentett változások', en: 'Unsaved changes' },
+  'editor.saved': { hu: 'Mentve ✓', en: 'Saved ✓' },
+  'editor.save-failed': { hu: 'Nem sikerült menteni ✗', en: 'Couldn’t save ✗' },
+  'editor.save-errors': { hu: 'A dal nem menthető:', en: 'This song can’t be saved:' },
+  'editor.save-warnings': { hu: 'Figyelmeztetések:', en: 'Warnings:' },
+  'editor.reset': { hu: 'Eredeti visszaállítása', en: 'Reset to original' },
+  'editor.reset-confirm': {
+    hu: 'Visszaállítod a dal eredeti változatát? A módosításaid elvesznek.',
+    en: 'Reset this song to the original? Your changes to it will be lost.',
+  },
+  'editor.reset-failed': { hu: 'Nem sikerült visszaállítani ✗', en: 'Couldn’t reset ✗' },
+  'songs.edited': { hu: 'Módosítva', en: 'Edited' },
 };
 
 describe('translations', () => {

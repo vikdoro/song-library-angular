@@ -14,6 +14,9 @@
         @if (stored.song.subtitle) {
           <span class="song-subtitle">({{ stored.song.subtitle }})</span>
         }
+        @if (stored.edited) {
+          <span class="song-edited">{{ i18n.t('songs.edited') }}</span>
+        }
       </div>
       <img width="32" height="32" src="arrow-left.svg" alt="" />
     </a>
@@ -30,6 +33,9 @@
         <span class="song-title">{{ stored.song.title }}</span>
         @if (stored.song.subtitle) {
           <span class="song-subtitle">({{ stored.song.subtitle }})</span>
+        }
+        @if (stored.edited) {
+          <span class="song-edited">{{ i18n.t('songs.edited') }}</span>
         }
       </div>
       <img width="32" height="32" src="arrow-left.svg" alt="" />

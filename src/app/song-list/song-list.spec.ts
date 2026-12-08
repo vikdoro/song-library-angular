@@ -309,3 +309,47 @@ describe('song list: loading and errors', () => {
     expect(page().querySelector('.drafts-header')).toBeNull();
   });
 });
+
+// Milestone 2, feature 5 "Save and reset": the mark on songs with a local edit.
+// Spec: docs/milestones/02-editor/05-save-and-reset.md
+describe('song list: edited mark', () => {
+  const edited = (s: StoredSong): StoredSong => ({ ...s, edited: true });
+  const marks = () =>
+    rows().map((a) => {
+      const group = a.querySelector('.song-title-group');
+      const mark = group?.querySelectorAll(':scope > span.song-edited') ?? [];
+      return mark.length ? squash(mark[0].textContent) : '';
+    });
+
+  it.each([
+    ['en', 'Edited'],
+    ['hu', 'Módosítva'],
+  ])('marks published songs and drafts that have a local edit (/%s)', async (lang, text) => {
+    await setup([
+      edited(stored(lang as SongFolder, 'p1')),
+      stored(lang as SongFolder, 'p2'),
+      stored(lang as SongFolder, 'd1', { published: false }),
+      edited(stored(lang as SongFolder, 'd2', { published: false, subtitle: 'Sub' })),
+    ]);
+    await open(`/${lang}`);
+    expect(marks()).toEqual([text, '', '', text]);
+  });
+
+  it('puts the mark last in the title group, after the subtitle', async () => {
+    await setup([edited(stored('en', 'p1', { subtitle: 'Sub' }))]);
+    await open('/en');
+    const group = rows()[0].querySelector('.song-title-group');
+    expect(Array.from(group?.children ?? []).map((c) => c.className)).toEqual([
+      'song-title',
+      'song-subtitle',
+      'song-edited',
+    ]);
+  });
+
+  it('leaves songs without a local edit as they were', async () => {
+    await setup([stored('en', 'p1'), { ...stored('en', 'p2'), edited: false }]);
+    await open('/en');
+    expect(page().querySelector('.song-edited')).toBeNull();
+    expect(outline()).toEqual(['1. Title p1', '2. Title p2']);
+  });
+});

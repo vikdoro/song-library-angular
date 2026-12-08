@@ -2,7 +2,7 @@
 // Spec: docs/milestones/02-editor/03-edit-mode-and-entry-selection.md
 import type { Song } from '../music/types';
 import { SCORE_FIXTURES } from '../score/score-page/score-page.fixtures';
-import { SongDraft } from './song-draft';
+import { sameSong, SongDraft } from './song-draft';
 
 const [fixtureOne, fixtureTwo] = SCORE_FIXTURES; // 24 and 6 entries
 
@@ -173,5 +173,136 @@ describe('SongDraft: update', () => {
     draft.update((song) => ({ ...song, entries: [...song.entries, ...song.entries] }));
     draft.selectNext();
     expect(draft.selectedIndex()).toBe(4);
+  });
+});
+
+// Milestone 2, feature 5 "Save and reset": the saved version and `dirty`.
+// Spec: docs/milestones/02-editor/05-save-and-reset.md
+
+/** Entry 0 of the song with its first note changed to `note`. */
+const firstNote = (note: 'c' | 'e') => (song: Song) => ({
+  ...song,
+  entries: [
+    { ...song.entries[0], notes: [{ ...song.entries[0].notes[0], note }] },
+    ...song.entries.slice(1),
+  ],
+});
+
+describe('SongDraft: saved version and dirty', () => {
+  it('starts clean, with the original as the saved version', () => {
+    const original = copy(fixtureTwo);
+    const draft = new SongDraft(original);
+    expect(draft.saved()).toBe(original);
+    expect(draft.dirty()).toBe(false);
+  });
+
+  it('is dirty after a change and clean again when the change is undone', () => {
+    const draft = new SongDraft(copy(fixtureTwo)); // entry 0 is {c fourth}
+    draft.update(firstNote('e'));
+    expect(draft.dirty()).toBe(true);
+    draft.update(firstNote('c'));
+    expect(draft.dirty()).toBe(false);
+  });
+
+  it('is not dirty after an update that returns an equal copy', () => {
+    const draft = new SongDraft(copy(fixtureOne));
+    draft.update((song) => structuredClone(song));
+    expect(draft.dirty()).toBe(false);
+  });
+
+  it('is not made dirty by selecting entries', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.select(3);
+    draft.selectNext();
+    draft.clearSelection();
+    expect(draft.dirty()).toBe(false);
+  });
+
+  it('compares with the version passed to markSaved', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.update(firstNote('e'));
+    const snapshot = draft.song();
+    draft.markSaved(snapshot);
+    expect(draft.saved()).toBe(snapshot);
+    expect(draft.dirty()).toBe(false);
+    // Going back to the original is now a change.
+    draft.update(firstNote('c'));
+    expect(draft.dirty()).toBe(true);
+    draft.update(firstNote('e'));
+    expect(draft.dirty()).toBe(false);
+  });
+
+  it('stays dirty when the draft changed after the snapshot that was saved', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.update(firstNote('e'));
+    const snapshot = draft.song();
+    draft.update((song) => ({ ...song, title: 'Changed while saving' }));
+    draft.markSaved(snapshot);
+    expect(draft.dirty()).toBe(true);
+  });
+
+  it('keeps the selection and the song when marked saved', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.select(2);
+    draft.update(firstNote('e'));
+    const song = draft.song();
+    draft.markSaved(song);
+    expect(draft.song()).toBe(song);
+    expect(draft.selectedIndex()).toBe(2);
+  });
+
+  it('never changes the original', () => {
+    const original = copy(fixtureTwo);
+    const draft = new SongDraft(original);
+    draft.update(firstNote('e'));
+    draft.markSaved(draft.song());
+    expect(original).toEqual(fixtureTwo);
+  });
+});
+
+describe('sameSong', () => {
+  it('is true for the same song and for a deep copy', () => {
+    expect(sameSong(fixtureOne, fixtureOne)).toBe(true);
+    expect(sameSong(fixtureOne, structuredClone(fixtureOne))).toBe(true);
+  });
+
+  it('ignores the order of object keys', () => {
+    expect(sameSong({ a: 1, b: [{ x: 'y', z: true }] }, { b: [{ z: true, x: 'y' }], a: 1 })).toBe(
+      true,
+    );
+  });
+
+  it('treats a property set to undefined as missing', () => {
+    expect(sameSong({ a: 1, parked: undefined }, { a: 1 })).toBe(true);
+    expect(sameSong({ a: 1 }, { a: 1, notes: [{ note: 'c', lyrics: undefined }] })).toBe(false);
+    expect(
+      sameSong({ notes: [{ note: 'c', lyrics: undefined }] }, { notes: [{ note: 'c' }] }),
+    ).toBe(true);
+  });
+
+  it('sees any changed, added or removed value', () => {
+    expect(sameSong(fixtureTwo, firstNote('e')(fixtureTwo))).toBe(false);
+    expect(sameSong({ a: 1 }, { a: 2 })).toBe(false);
+    expect(sameSong({ a: 1 }, { a: 1, b: false })).toBe(false);
+    expect(sameSong({ a: 1, b: false }, { a: 1 })).toBe(false);
+    expect(sameSong({ a: '1' }, { a: 1 })).toBe(false);
+    expect(sameSong({ a: null }, { a: undefined })).toBe(false);
+  });
+
+  it('compares arrays in order and by length', () => {
+    expect(sameSong([1, 2], [1, 2])).toBe(true);
+    expect(sameSong([1, 2], [2, 1])).toBe(false);
+    expect(sameSong([1, 2], [1, 2, 3])).toBe(false);
+    expect(sameSong([], {})).toBe(false);
+    expect(sameSong({}, [])).toBe(false);
+    expect(sameSong([undefined], [])).toBe(false);
+  });
+
+  it('compares primitives and null', () => {
+    expect(sameSong(null, null)).toBe(true);
+    expect(sameSong(null, {})).toBe(false);
+    expect(sameSong('a', 'a')).toBe(true);
+    expect(sameSong(1, 1)).toBe(true);
+    expect(sameSong(true, false)).toBe(false);
   });
 });

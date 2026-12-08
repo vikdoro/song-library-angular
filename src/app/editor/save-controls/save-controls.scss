@@ -1,0 +1,85 @@
+// Milestone 2, feature 5 "Save and reset". The looks of the old editor header's Save and status.
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.save-button,
+.reset-button {
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.save-button {
+  padding: 6px 16px;
+  font-size: 14px;
+  border: 1px solid #2b4570;
+  background: #2b4570;
+  color: #fff;
+}
+
+// The Done button's look.
+.reset-button {
+  padding: 6px 14px;
+  font-size: 13px;
+  border: 1px solid #b0c4de;
+  background: #e8f0fe;
+}
+
+.save-status {
+  font-size: 13px;
+  color: #888;
+  white-space: nowrap;
+
+  &--ok {
+    color: #28a745;
+  }
+
+  &--err {
+    color: #dc3545;
+  }
+
+  &--dirty {
+    color: #b45309;
+    background: #fef3c7;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+}
+
+.save-messages {
+  flex-basis: 100%;
+  max-width: 600px;
+  max-height: 30vh;
+  overflow-y: auto;
+  text-align: left;
+  font-size: 13px;
+
+  p {
+    margin: 4px 0;
+  }
+
+  ul {
+    margin: 4px 0;
+    padding-left: 20px;
+  }
+}
+
+.save-errors {
+  color: #dc3545;
+}
+
+.save-warnings {
+  color: #b45309;
+}

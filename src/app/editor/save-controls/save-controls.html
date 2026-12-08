@@ -1,0 +1,51 @@
+<button
+  type="button"
+  class="save-button"
+  [disabled]="busy() !== null || !draft().dirty()"
+  (click)="save()"
+>
+  {{ i18n.t(busy() === 'saving' ? 'editor.saving' : 'editor.save') }}
+</button>
+@switch (status()) {
+  @case ('unsaved') {
+    <span class="save-status save-status--dirty">{{ i18n.t('editor.unsaved') }}</span>
+  }
+  @case ('saved') {
+    <span class="save-status save-status--ok">{{ i18n.t('editor.saved') }}</span>
+  }
+  @case ('save-failed') {
+    <span class="save-status save-status--err">{{ i18n.t('editor.save-failed') }}</span>
+  }
+  @case ('reset-failed') {
+    <span class="save-status save-status--err">{{ i18n.t('editor.reset-failed') }}</span>
+  }
+}
+@if (edited()) {
+  <button type="button" class="reset-button" [disabled]="busy() !== null" (click)="reset()">
+    {{ i18n.t('editor.reset') }}
+  </button>
+}
+@if (messages(); as found) {
+  <div class="save-messages">
+    @if (found.errors.length) {
+      <div class="save-errors">
+        <p class="save-messages-heading">{{ i18n.t('editor.save-errors') }}</p>
+        <ul>
+          @for (message of found.errors; track $index) {
+            <li>{{ message }}</li>
+          }
+        </ul>
+      </div>
+    }
+    @if (found.warnings.length) {
+      <div class="save-warnings">
+        <p class="save-messages-heading">{{ i18n.t('editor.save-warnings') }}</p>
+        <ul>
+          @for (message of found.warnings; track $index) {
+            <li>{{ message }}</li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+}

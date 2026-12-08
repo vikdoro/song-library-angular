@@ -85,6 +85,15 @@
       font-style: italic;
     }
 
+    // Milestone 2, feature 5: the song has a local edit.
+    .song-edited {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #b45309;
+    }
+
     img {
       transform: rotate(180deg);
       height: 24px;
