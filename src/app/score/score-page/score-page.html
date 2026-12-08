@@ -50,8 +50,10 @@
               <app-save-controls
                 [draft]="d"
                 [edited]="edited()"
+                [deletable]="deletable()"
                 (saved)="onSaved($event)"
                 (restored)="onRestored()"
+                (deleted)="onDeleted()"
               />
             } @else {
               <button type="button" class="edit-button" (click)="startEditing()">

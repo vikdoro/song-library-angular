@@ -27,6 +27,25 @@ export function browserStorage(
   }
 }
 
+/** The song document of `key` stored under `storageKey`, or undefined when it can't be read. */
+export function readSongItem(
+  storage: KeyValueStorage | undefined,
+  storageKey: string,
+  key: string,
+): Song | undefined {
+  try {
+    const json = storage?.getItem(storageKey);
+    if (!json) return undefined;
+    // A sanity check, not validation. The key test also rules out null, strings and arrays.
+    const song = JSON.parse(json) as Partial<Song> | null;
+    const readable =
+      song?.key === key && typeof song.title === 'string' && Array.isArray(song.entries);
+    return readable ? (song as Song) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Wraps a source and lays this browser's local edits over its songs. */
 export class LocalEditsSongSource implements SongSource {
   constructor(
@@ -62,7 +81,7 @@ export class LocalEditsSongSource implements SongSource {
     }
   }
 
-  create(song: Song, lang: SongFolder): Promise<void> {
+  create(song: Song, lang: SongFolder): Promise<StoredSong> {
     return this.inner.create(song, lang);
   }
 
@@ -85,16 +104,6 @@ export class LocalEditsSongSource implements SongSource {
 
   /** The local edit of `key`, or undefined when there is none or it can't be read. */
   private readEdit(key: string): Song | undefined {
-    try {
-      const json = this.storage?.getItem(LOCAL_EDIT_PREFIX + key);
-      if (!json) return undefined;
-      // A sanity check, not validation. The key test also rules out null, strings and arrays.
-      const song = JSON.parse(json) as Partial<Song> | null;
-      const readable =
-        song?.key === key && typeof song.title === 'string' && Array.isArray(song.entries);
-      return readable ? (song as Song) : undefined;
-    } catch {
-      return undefined;
-    }
+    return readSongItem(this.storage, LOCAL_EDIT_PREFIX + key, key);
   }
 }

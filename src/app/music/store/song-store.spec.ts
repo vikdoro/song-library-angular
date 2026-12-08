@@ -4,11 +4,18 @@
 // Spec: docs/milestones/01-song-list-and-score-viewer/04-song-store.md
 // Milestone 2, feature 1 (local edits by default, reset):
 // docs/milestones/02-editor/01-local-edits-in-the-song-store.md
+// Milestone 2, feature 14 (songs created in the browser by default, create resolves with the song):
+// docs/milestones/02-editor/14-create-and-delete-songs.md
 import { TestBed } from '@angular/core/testing';
 import { SongFolder, DEMO_SONGS } from '../demo/demo-songs';
 import { Song } from '../types';
 import { DemoSongSource } from './demo-song-source';
-import { LOCAL_EDIT_PREFIX, LocalEditsSongSource } from './local-edits-song-source';
+import { LOCAL_EDIT_PREFIX } from './local-edits-song-source';
+import {
+  LOCAL_SONG_INDEX,
+  LOCAL_SONG_PREFIX,
+  LocalSongsSongSource,
+} from './local-songs-song-source';
 import { NotSupportedError, SongSource, StoredSong } from './song-source';
 import { SONG_SOURCE, SongStore } from './song-store';
 
@@ -45,8 +52,9 @@ class FakeSource implements SongSource {
   async save(s: Song) {
     this.calls.push(['save', s]);
   }
-  async create(s: Song, lang: SongFolder) {
+  async create(s: Song, lang: SongFolder): Promise<StoredSong> {
     this.calls.push(['create', s, lang]);
+    return { song: { ...s, key: `${s.key}-2` }, lang, source: 'private' };
   }
   async delete(key: string) {
     this.calls.push(['delete', key]);
@@ -67,8 +75,8 @@ describe('SongStore with the default (demo) source', () => {
 
   afterEach(() => localStorage.clear());
 
-  it('uses local edits over the demo songs when nothing else is provided', () => {
-    expect(TestBed.inject(SONG_SOURCE)).toBeInstanceOf(LocalEditsSongSource);
+  it('uses created songs and local edits over the demo songs when nothing else is provided', () => {
+    expect(TestBed.inject(SONG_SOURCE)).toBeInstanceOf(LocalSongsSongSource);
     expect(TestBed.inject(SONG_SOURCE).id).toBe('demo');
   });
 
@@ -96,9 +104,38 @@ describe('SongStore with the default (demo) source', () => {
     expect(await store.get('no-such-song')).toBeUndefined();
   });
 
-  it('passes on the demo source\'s "not supported yet" errors for create and delete', async () => {
-    await expect(store.create(song('brand-new'), 'en')).rejects.toThrow(/not supported yet/);
+  it('refuses to delete a demo song', async () => {
     await expect(store.delete('ode-to-joy')).rejects.toBeInstanceOf(NotSupportedError);
+    expect(await store.get('ode-to-joy')).toBeDefined();
+  });
+
+  it("creates a song in the browser's localStorage, kept across store instances", async () => {
+    const created = await store.create(
+      { ...song('ode-to-joy', 'Ode to Joy'), published: false },
+      'hu',
+    );
+    expect(created).toEqual({
+      song: { ...song('ode-to-joy-2', 'Ode to Joy'), published: false },
+      lang: 'hu',
+      source: 'local',
+    });
+    expect(JSON.parse(localStorage.getItem(LOCAL_SONG_PREFIX + 'ode-to-joy-2')!)).toEqual(
+      created.song,
+    );
+    expect(JSON.parse(localStorage.getItem(LOCAL_SONG_INDEX)!)).toEqual([
+      { key: 'ode-to-joy-2', lang: 'hu' },
+    ]);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    const later = TestBed.inject(SongStore);
+    expect(await later.get('ode-to-joy-2')).toEqual(created);
+    expect(keys(await later.list('hu')).at(-1)).toBe('ode-to-joy-2');
+    expect(keys(await later.list('en'))).not.toContain('ode-to-joy-2');
+
+    await later.delete('ode-to-joy-2');
+    expect(localStorage.getItem(LOCAL_SONG_PREFIX + 'ode-to-joy-2')).toBeNull();
+    expect(await later.get('ode-to-joy-2')).toBeUndefined();
   });
 
   it("keeps a saved demo song in the browser's localStorage, across store instances", async () => {
@@ -193,7 +230,11 @@ describe('SongStore with a fake source swapped in', () => {
     const changed = song('hu-1', 'Changed');
     const created = song('new-song');
     await store.save(changed);
-    await store.create(created, 'shared');
+    expect(await store.create(created, 'shared')).toEqual({
+      song: song('new-song-2', 'new-song'),
+      lang: 'shared',
+      source: 'private',
+    });
     await store.delete('en-2');
     await store.reset('the water is wide');
     expect(fake.calls).toEqual([

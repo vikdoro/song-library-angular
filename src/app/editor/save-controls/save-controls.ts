@@ -1,6 +1,8 @@
 // Milestone 2, feature 5 "Save and reset": Save, its status, "Reset to original" and the
 // validator's messages, in the editor header.
 // Spec: docs/milestones/02-editor/05-save-and-reset.md
+// Milestone 2, feature 14 "Create and delete songs": "Delete song", for songs created here.
+// Spec: docs/milestones/02-editor/14-create-and-delete-songs.md
 import { Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { I18n } from '../../i18n/i18n';
 import { SongStore } from '../../music/store/song-store';
@@ -8,13 +10,13 @@ import type { Song } from '../../music/types';
 import { SongValidation, validateSong } from '../../music/validate-song';
 import { SongDraft } from '../song-draft';
 
-/** How the last Save or Reset ended, and the draft song it was about. */
+/** How the last Save, Reset or Delete ended, and the draft song it was about. */
 interface Outcome {
-  kind: 'saved' | 'save-failed' | 'reset-failed';
+  kind: 'saved' | 'save-failed' | 'reset-failed' | 'delete-failed';
   song: Song;
 }
 
-/** The controls that store the draft as a local edit, or remove that edit. */
+/** The controls that store the draft, remove a song's local edit, or delete a created song. */
 @Component({
   selector: 'app-save-controls',
   templateUrl: './save-controls.html',
@@ -24,15 +26,19 @@ export class SaveControls {
   readonly draft = input.required<SongDraft>();
   /** The stored song has a local edit. */
   readonly edited = input(false);
+  /** The song was created in this browser, so it can be deleted. */
+  readonly deletable = input(false);
   /** The song that was saved. */
   readonly saved = output<Song>();
   /** The local edit was removed. */
   readonly restored = output<void>();
+  /** The song was deleted. */
+  readonly deleted = output<void>();
 
   protected readonly i18n = inject(I18n);
   private readonly store = inject(SongStore);
 
-  protected readonly busy = signal<'saving' | 'resetting' | null>(null);
+  protected readonly busy = signal<'saving' | 'resetting' | 'deleting' | null>(null);
   protected readonly messages = signal<SongValidation | null>(null);
   private readonly outcome = signal<Outcome | null>(null);
 
@@ -86,6 +92,24 @@ export class SaveControls {
       if (!this.destroyed) this.restored.emit();
     } catch {
       this.outcome.set({ kind: 'reset-failed', song });
+    } finally {
+      this.busy.set(null);
+    }
+  }
+
+  protected async remove(): Promise<void> {
+    if (!window.confirm(this.i18n.t('editor.delete-confirm'))) return;
+    const draft = this.draft();
+    const song = draft.song();
+    this.outcome.set(null);
+    this.messages.set(null);
+
+    this.busy.set('deleting');
+    try {
+      await this.store.delete(draft.original.key);
+      if (!this.destroyed) this.deleted.emit();
+    } catch {
+      this.outcome.set({ kind: 'delete-failed', song });
     } finally {
       this.busy.set(null);
     }

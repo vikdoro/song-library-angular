@@ -85,13 +85,18 @@
       font-style: italic;
     }
 
-    // Milestone 2, feature 5: the song has a local edit.
-    .song-edited {
+    // Milestone 2, feature 5: the song has a local edit. Feature 14: created in this browser.
+    .song-edited,
+    .song-local {
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.5px;
       text-transform: uppercase;
       color: #b45309;
+    }
+
+    .song-local {
+      color: #2b4570;
     }
 
     img {

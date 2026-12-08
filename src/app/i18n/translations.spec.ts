@@ -80,6 +80,26 @@ const EXPECTED: Record<string, { hu: string; en: string }> = {
   'editor.phrases': { hu: 'Frázisok', en: 'Phrases' },
   'editor.no-lyrics': { hu: 'Még nincs dalszöveg', en: 'No lyrics yet' },
   'editor.phrase-break': { hu: 'Frázishatár előtte', en: 'Phrase break before' },
+  // Milestone 2, feature 14: docs/milestones/02-editor/14-create-and-delete-songs.md
+  'songs.new': { hu: '+ Új dal', en: '+ New song' },
+  'songs.new-title': { hu: 'Cím', en: 'Title' },
+  'songs.new-lang': { hu: 'Nyelv', en: 'Language' },
+  'songs.lang-hu': { hu: 'Magyar', en: 'Hungarian' },
+  'songs.lang-en': { hu: 'Angol', en: 'English' },
+  'songs.lang-shared': { hu: 'Mindkét nyelv', en: 'Both languages' },
+  'songs.create': { hu: 'Létrehozás', en: 'Create' },
+  'songs.cancel': { hu: 'Mégse', en: 'Cancel' },
+  'songs.create-failed': {
+    hu: 'Nem sikerült létrehozni a dalt ✗',
+    en: 'Couldn’t create the song ✗',
+  },
+  'songs.local': { hu: 'Saját', en: 'Yours' },
+  'editor.delete': { hu: 'Dal törlése', en: 'Delete song' },
+  'editor.delete-confirm': {
+    hu: 'Törlöd ezt a dalt? Ez nem vonható vissza.',
+    en: 'Delete this song? This can’t be undone.',
+  },
+  'editor.delete-failed': { hu: 'Nem sikerült törölni ✗', en: 'Couldn’t delete ✗' },
 };
 
 describe('translations', () => {

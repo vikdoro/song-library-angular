@@ -5,6 +5,7 @@ Items found while planning that belong to later milestones, or to none yet. Thin
 ## Milestone 3: Private songs
 
 - Slow song source races in the score page (`score-page.ts`): clicking Edit right after Reset to original starts a draft from the removed edit, because `stored.reload()` keeps the old value while loading; and a save that finishes after Done leaves the old version on screen.
+- Pending create on the song list (`new-song.ts`): Cancel, Escape and leaving the list stay possible while a create is pending, and the create still finishes and navigates to the new song in the editor; a slow database source needs a defined behaviour (block, ignore the result, or open the song anyway).
 
 ## Milestone 5: Print and booklets
 

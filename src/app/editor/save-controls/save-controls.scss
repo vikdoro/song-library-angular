@@ -9,7 +9,8 @@
 }
 
 .save-button,
-.reset-button {
+.reset-button,
+.delete-button {
   border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
@@ -34,6 +35,15 @@
   font-size: 13px;
   border: 1px solid #b0c4de;
   background: #e8f0fe;
+}
+
+// Milestone 2, feature 14: only for songs created in this browser.
+.delete-button {
+  padding: 6px 14px;
+  font-size: 13px;
+  border: 1px solid #dc3545;
+  background: #fff;
+  color: #dc3545;
 }
 
 .save-status {

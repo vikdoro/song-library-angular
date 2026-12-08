@@ -19,10 +19,18 @@
   @case ('reset-failed') {
     <span class="save-status save-status--err">{{ i18n.t('editor.reset-failed') }}</span>
   }
+  @case ('delete-failed') {
+    <span class="save-status save-status--err">{{ i18n.t('editor.delete-failed') }}</span>
+  }
 }
 @if (edited()) {
   <button type="button" class="reset-button" [disabled]="busy() !== null" (click)="reset()">
     {{ i18n.t('editor.reset') }}
+  </button>
+}
+@if (deletable()) {
+  <button type="button" class="delete-button" [disabled]="busy() !== null" (click)="remove()">
+    {{ i18n.t('editor.delete') }}
   </button>
 }
 @if (messages(); as found) {

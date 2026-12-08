@@ -22,7 +22,7 @@ class EmptySource implements SongSource {
   save(): Promise<void> {
     return Promise.reject(new Error('not used'));
   }
-  create(): Promise<void> {
+  create(): Promise<StoredSong> {
     return Promise.reject(new Error('not used'));
   }
   delete(): Promise<void> {

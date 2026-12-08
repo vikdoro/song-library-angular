@@ -5,6 +5,7 @@
     </div>
   </nav>
   <div class="subtitle">{{ i18n.t('songs.subtitle') }}</div>
+  <app-new-song />
 
   @for (stored of published(); track stored.song.key; let i = $index) {
     <a class="song" [routerLink]="['/', i18n.lang(), 'song', stored.song.key]">
@@ -16,6 +17,9 @@
         }
         @if (stored.edited) {
           <span class="song-edited">{{ i18n.t('songs.edited') }}</span>
+        }
+        @if (stored.source === 'local') {
+          <span class="song-local">{{ i18n.t('songs.local') }}</span>
         }
       </div>
       <img width="32" height="32" src="arrow-left.svg" alt="" />
@@ -36,6 +40,9 @@
         }
         @if (stored.edited) {
           <span class="song-edited">{{ i18n.t('songs.edited') }}</span>
+        }
+        @if (stored.source === 'local') {
+          <span class="song-local">{{ i18n.t('songs.local') }}</span>
         }
       </div>
       <img width="32" height="32" src="arrow-left.svg" alt="" />

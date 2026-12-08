@@ -2,18 +2,30 @@
 // Spec: docs/milestones/01-song-list-and-score-viewer/04-song-store.md
 // Milestone 2, feature 1 added `reset` and local edits by default:
 // docs/milestones/02-editor/01-local-edits-in-the-song-store.md
+// Milestone 2, feature 14 added the songs created in this browser to the default source:
+// docs/milestones/02-editor/14-create-and-delete-songs.md
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import { Lang } from '../../i18n/lang';
 import { SongFolder } from '../demo/demo-songs';
 import { Song } from '../types';
 import { DemoSongSource } from './demo-song-source';
 import { browserStorage, LocalEditsSongSource } from './local-edits-song-source';
+import { LocalSongsSongSource } from './local-songs-song-source';
 import { SongSource, StoredSong } from './song-source';
 
-/** The source the store reads and writes. Demo songs with local edits unless one is provided. */
+/**
+ * The source the store reads and writes. Unless one is provided: demo songs with local edits, plus
+ * the songs created in this browser.
+ */
 export const SONG_SOURCE = new InjectionToken<SongSource>('SONG_SOURCE', {
   providedIn: 'root',
-  factory: () => new LocalEditsSongSource(new DemoSongSource(), browserStorage()),
+  factory: () => {
+    const storage = browserStorage();
+    return new LocalSongsSongSource(
+      new LocalEditsSongSource(new DemoSongSource(), storage),
+      storage,
+    );
+  },
 });
 
 /** How every screen reads and writes songs. Holds no state: each call goes to the source. */
@@ -39,7 +51,7 @@ export class SongStore {
     return this.source.save(song);
   }
 
-  create(song: Song, lang: SongFolder): Promise<void> {
+  create(song: Song, lang: SongFolder): Promise<StoredSong> {
     return this.source.create(song, lang);
   }
 

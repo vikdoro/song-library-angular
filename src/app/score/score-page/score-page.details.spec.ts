@@ -78,7 +78,7 @@ class FakeSource implements SongSource {
       s.song.key === song.key ? { ...s, song: structuredClone(song), edited: true } : s,
     );
   }
-  create(): Promise<void> {
+  create(): Promise<StoredSong> {
     return Promise.reject(new Error('not used'));
   }
   delete(): Promise<void> {

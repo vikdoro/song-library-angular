@@ -36,7 +36,7 @@ class FakeSource implements SongSource {
     this.writes.push(`save ${song.key}`);
     return Promise.reject(new Error('not used'));
   }
-  create(song: Song): Promise<void> {
+  create(song: Song): Promise<StoredSong> {
     this.writes.push(`create ${song.key}`);
     return Promise.reject(new Error('not used'));
   }

@@ -177,7 +177,7 @@ Two buttons move every note in the song by an octave.
 
 ## 14. Create and delete songs
 
-Status: todo
+Status: done
 
 A visitor can create a song from the list, which opens in the editor and lives only in their browser, and can delete the songs they created.
 

@@ -4,6 +4,8 @@
 // Spec: docs/milestones/02-editor/12-phrase-editor.md
 // Milestone 2, feature 13 "Octave up and down": the octave button keys.
 // Spec: docs/milestones/02-editor/13-octave-up-and-down.md
+// Milestone 2, feature 14 "Create and delete songs": the new song form, "Yours" and Delete.
+// Spec: docs/milestones/02-editor/14-create-and-delete-songs.md
 import { DEFAULT_LANG, isLang, Lang } from './lang';
 
 // `en` defines the keys; `hu` must provide every one of them.
@@ -12,6 +14,16 @@ const en = {
   'songs.subtitle': 'Kalimba scores for 17-key C kalimba',
   'songs.drafts-header': 'In Progress',
   'songs.edited': 'Edited',
+  'songs.new': '+ New song',
+  'songs.new-title': 'Title',
+  'songs.new-lang': 'Language',
+  'songs.lang-hu': 'Hungarian',
+  'songs.lang-en': 'English',
+  'songs.lang-shared': 'Both languages',
+  'songs.create': 'Create',
+  'songs.cancel': 'Cancel',
+  'songs.create-failed': 'Couldn’t create the song ✗',
+  'songs.local': 'Yours',
   'song.not-found': 'This song could not be found.',
   'song.back-to-list': 'Back to the song list',
   'editor.edit': 'Edit',
@@ -69,6 +81,9 @@ const en = {
   'editor.reset-confirm': 'Reset this song to the original? Your changes to it will be lost.',
   'editor.reset-failed': 'Couldn’t reset ✗',
   'editor.discard-confirm': 'Discard unsaved changes?',
+  'editor.delete': 'Delete song',
+  'editor.delete-confirm': 'Delete this song? This can’t be undone.',
+  'editor.delete-failed': 'Couldn’t delete ✗',
 } as const satisfies Record<string, string>;
 
 export type TranslationKey = keyof typeof en;
@@ -78,6 +93,16 @@ const hu: Record<TranslationKey, string> = {
   'songs.subtitle': 'Kalimba kották 17 hangos C kalimbára',
   'songs.drafts-header': 'Folyamatban',
   'songs.edited': 'Módosítva',
+  'songs.new': '+ Új dal',
+  'songs.new-title': 'Cím',
+  'songs.new-lang': 'Nyelv',
+  'songs.lang-hu': 'Magyar',
+  'songs.lang-en': 'Angol',
+  'songs.lang-shared': 'Mindkét nyelv',
+  'songs.create': 'Létrehozás',
+  'songs.cancel': 'Mégse',
+  'songs.create-failed': 'Nem sikerült létrehozni a dalt ✗',
+  'songs.local': 'Saját',
   'song.not-found': 'Ez a dal nem található.',
   'song.back-to-list': 'Vissza a dalokhoz',
   'editor.edit': 'Szerkesztés',
@@ -135,6 +160,9 @@ const hu: Record<TranslationKey, string> = {
   'editor.reset-confirm': 'Visszaállítod a dal eredeti változatát? A módosításaid elvesznek.',
   'editor.reset-failed': 'Nem sikerült visszaállítani ✗',
   'editor.discard-confirm': 'Elveted a nem mentett változásokat?',
+  'editor.delete': 'Dal törlése',
+  'editor.delete-confirm': 'Törlöd ezt a dalt? Ez nem vonható vissza.',
+  'editor.delete-failed': 'Nem sikerült törölni ✗',
 };
 
 export const translations: Record<Lang, Record<TranslationKey, string>> = { hu, en };

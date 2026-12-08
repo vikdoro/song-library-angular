@@ -51,7 +51,7 @@ class FakeSource implements SongSource {
   async save(song: Song): Promise<void> {
     this.saved.push(structuredClone(song));
   }
-  create(): Promise<void> {
+  create(): Promise<StoredSong> {
     return Promise.reject(new Error('not used'));
   }
   delete(): Promise<void> {

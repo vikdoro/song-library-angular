@@ -1,15 +1,18 @@
 // Milestone 1, feature 5 "Song list".
 // Spec: docs/milestones/01-song-list-and-score-viewer/05-song-list.md
+// Milestone 2, feature 14 "Create and delete songs": the new song form and the "Yours" mark.
+// Spec: docs/milestones/02-editor/14-create-and-delete-songs.md
 import { Component, computed, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../i18n/i18n';
 import { SongStore } from '../music/store/song-store';
 import { preloadNotation } from '../score/kalimba-entry/entry-view';
+import { NewSong } from './new-song/new-song';
 
 /** The page at `/:lang`: published songs, then drafts under their own heading. */
 @Component({
   selector: 'app-song-list',
-  imports: [RouterLink],
+  imports: [NewSong, RouterLink],
   templateUrl: './song-list.html',
   styleUrl: './song-list.scss',
 })

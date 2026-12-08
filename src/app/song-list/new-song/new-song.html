@@ -1,0 +1,32 @@
+@if (open()) {
+  <form class="new-song-form" (submit)="create($event)" (keydown.escape)="cancel()">
+    <input
+      type="text"
+      class="new-song-title"
+      [placeholder]="i18n.t('songs.new-title')"
+      [attr.aria-label]="i18n.t('songs.new-title')"
+      [value]="title()"
+      (input)="setTitle($event)"
+    />
+    <select
+      class="new-song-lang"
+      [attr.aria-label]="i18n.t('songs.new-lang')"
+      (change)="setLang($event)"
+    >
+      @for (l of langs; track l) {
+        <option [value]="l" [selected]="l === lang()">{{ i18n.t(langLabels[l]) }}</option>
+      }
+    </select>
+    <button type="submit" class="new-song-create" [disabled]="disabled()">
+      {{ i18n.t('songs.create') }}
+    </button>
+    <button type="button" class="new-song-cancel" (click)="cancel()">
+      {{ i18n.t('songs.cancel') }}
+    </button>
+    @if (failed()) {
+      <span class="new-song-error">{{ i18n.t('songs.create-failed') }}</span>
+    }
+  </form>
+} @else {
+  <button type="button" class="new-song-button" (click)="show()">{{ i18n.t('songs.new') }}</button>
+}

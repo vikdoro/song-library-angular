@@ -1,0 +1,40 @@
+// Milestone 2, feature 14 "Create and delete songs": the new song button and form.
+:host {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  margin-bottom: 16px;
+}
+
+// The Done button's look.
+.new-song-button {
+  display: block;
+  margin: 0 auto;
+  padding: 6px 14px;
+  border: 1px solid #b0c4de;
+  border-radius: 6px;
+  background: #e8f0fe;
+  cursor: pointer;
+}
+
+.new-song-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.new-song-title {
+  flex: 1 1 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  font: inherit;
+}
+
+.new-song-error {
+  flex-basis: 100%;
+  text-align: center;
+  color: #dc3545;
+  font-size: 13px;
+}

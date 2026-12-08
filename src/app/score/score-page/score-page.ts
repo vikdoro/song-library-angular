@@ -19,6 +19,9 @@
 // Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md
 // Milestone 2, feature 12 "Phrase editor": the phrase-start marks.
 // Spec: docs/milestones/02-editor/12-phrase-editor.md
+// Milestone 2, feature 14 "Create and delete songs": opens a new song in the editor, and leaves
+// the page after a created song is deleted.
+// Spec: docs/milestones/02-editor/14-create-and-delete-songs.md
 import {
   afterNextRender,
   Component,
@@ -30,10 +33,12 @@ import {
   linkedSignal,
   resource,
   signal,
+  untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
+import { EditRequest } from '../../editor/edit-request';
 import { EditorPanel } from '../../editor/editor-panel/editor-panel';
 import { forcedRowStarts } from '../../editor/entry-edits';
 import { InlineLyrics } from '../../editor/inline-lyrics/inline-lyrics';
@@ -80,6 +85,7 @@ export class ScorePage implements LeaveGuarded {
   private readonly route = inject(ActivatedRoute);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly editRequest = inject(EditRequest);
 
   private readonly key = toSignal(
     this.route.paramMap.pipe(map((params) => params.get('key') ?? '')),
@@ -108,6 +114,10 @@ export class ScorePage implements LeaveGuarded {
   /** The stored song has a local edit. */
   protected readonly edited = computed(
     () => this.stored.hasValue() && this.stored.value().edited === true,
+  );
+  /** The song was created in this browser, so it can be deleted. */
+  protected readonly deletable = computed(
+    () => this.stored.hasValue() && this.stored.value().source === 'local',
   );
 
   // Another song (the key changed) ends edit mode; a size change or a save does not.
@@ -157,6 +167,14 @@ export class ScorePage implements LeaveGuarded {
       window.addEventListener('beforeunload', warn);
       onCleanup(() => window.removeEventListener('beforeunload', warn));
     });
+
+    // Opens in the editor when the song list asked for it (a new song).
+    effect(() => {
+      if (!this.song()) return;
+      untracked(() => {
+        if (this.draft() === null && this.editRequest.take(this.key())) this.startEditing();
+      });
+    });
   }
 
   /** Staying on the same song (another language) keeps the draft, so there is nothing to ask. */
@@ -194,13 +212,23 @@ export class ScorePage implements LeaveGuarded {
 
   /** The saved song becomes the loaded one, without reading the store again. */
   protected onSaved(song: Song): void {
-    if (this.stored.hasValue()) this.stored.set({ ...this.stored.value(), song, edited: true });
+    if (!this.stored.hasValue()) return;
+    const stored = this.stored.value();
+    // A created song has no original: it never counts as edited.
+    this.stored.set(
+      stored.source === 'local' ? { ...stored, song } : { ...stored, song, edited: true },
+    );
   }
 
   /** The local edit is gone: leaves edit mode and reads the shipped song. */
   protected onRestored(): void {
     this.draft.set(null);
     this.stored.reload();
+  }
+
+  protected onDeleted(): void {
+    this.draft.set(null); // nothing left to lose: the leave guard must not ask
+    this.backToList();
   }
 
   /** The 1-based numbers of the entries, as the panel counts them. */

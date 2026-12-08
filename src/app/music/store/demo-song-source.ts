@@ -30,7 +30,7 @@ export class DemoSongSource implements SongSource {
     return notSupported('Saving');
   }
 
-  create(song: Song, lang: SongFolder): Promise<void> {
+  create(song: Song, lang: SongFolder): Promise<StoredSong> {
     return notSupported('Creating');
   }
 
