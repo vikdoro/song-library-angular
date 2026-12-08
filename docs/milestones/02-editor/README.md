@@ -85,7 +85,7 @@ Every way out of the editor with unsaved changes asks before discarding them.
 
 ## 7. Insert and delete entries
 
-Status: todo
+Status: done
 
 Entries can be inserted before any entry or at the end, and deleted, as in the old app.
 

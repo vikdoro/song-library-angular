@@ -6,6 +6,8 @@
 // Spec: docs/milestones/02-editor/05-save-and-reset.md
 // Milestone 2, feature 6 "Unsaved changes guard": asks before unsaved changes are dropped.
 // Spec: docs/milestones/02-editor/06-unsaved-changes-guard.md
+// Milestone 2, feature 7 "Insert and delete entries": the "+" and "×" controls.
+// Spec: docs/milestones/02-editor/07-insert-and-delete-entries.md
 import { Component, computed, effect, inject, linkedSignal, resource } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -25,7 +27,7 @@ import { printSizeFromQuery, scoreRows, timeSignature, verseGroups } from '../sc
   selector: 'app-score-page',
   imports: [EditorPanel, KalimbaEntry, RouterLink, SaveControls],
   templateUrl: './score-page.html',
-  styleUrl: './score-page.scss',
+  styleUrls: ['./score-page.scss', './score-page.editing.scss'],
   host: {
     '[class.size-a4]': "size() === 'a4'",
     '[class.size-a5]': "size() === 'a5'",
@@ -122,6 +124,15 @@ export class ScorePage implements LeaveGuarded {
 
   protected selectEntry(index: number): void {
     this.draft()?.select(index);
+  }
+
+  protected insertEntry(index: number): void {
+    this.draft()?.insertEntry(index);
+  }
+
+  protected deleteEntry(index: number, event: Event): void {
+    event.stopPropagation(); // the entry wrapper's click would select the entry
+    this.draft()?.deleteEntry(index);
   }
 
   /** Escape closes the panel or leaves the page; the arrows step through the entries. */

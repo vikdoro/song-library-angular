@@ -58,3 +58,25 @@
     background: #e8e8e8;
   }
 }
+
+// The old "Delete entry" row (milestone 2, feature 7).
+.editor-delete-row {
+  display: flex;
+}
+
+.editor-delete-btn {
+  padding: 4px 12px;
+  border: 1px solid #dc3545;
+  border-radius: 4px;
+  background: #fff0f0;
+  color: #dc3545;
+  cursor: pointer;
+  font-size: 13px;
+  &:hover {
+    background: #ffe0e0;
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}

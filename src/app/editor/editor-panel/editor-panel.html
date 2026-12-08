@@ -8,7 +8,7 @@
       <button type="button" class="editor-prev-btn" (click)="draft().selectPrevious()">
         {{ i18n.t('editor.previous') }}
       </button>
-      <button type="button" class="editor-next-btn" (click)="draft().selectNext()">
+      <button type="button" class="editor-next-btn" (click)="draft().selectNextOrAppend()">
         {{ i18n.t('editor.next') }}
       </button>
     </div>
@@ -18,4 +18,15 @@
   </div>
 
   <app-note-editor [draft]="draft()" />
+
+  <div class="editor-delete-row">
+    <button
+      type="button"
+      class="editor-delete-btn"
+      [disabled]="draft().entryCount() === 1"
+      (click)="deleteSelected()"
+    >
+      {{ i18n.t('editor.delete-entry') }}
+    </button>
+  </div>
 </div>

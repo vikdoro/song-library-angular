@@ -1,0 +1,60 @@
+// Milestone 2, feature 7 "Insert and delete entries": the "+" and "×" controls of the editor, with
+// the values of the old KalimbaPrintSong.vue. A second file to fit the per-file style budget.
+// Spec: docs/milestones/02-editor/07-insert-and-delete-entries.md
+
+// Room to scroll the last row clear of the fixed editor panel.
+.song-container--panel-open {
+  padding-bottom: 320px;
+}
+
+.insert-btn-wrap {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #007bff;
+  color: white;
+  font-size: 14px;
+  line-height: 18px;
+  text-align: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  user-select: none;
+  opacity: 0.7;
+  transition: opacity 150ms;
+  // button reset
+  border: none;
+  padding: 0;
+  font-family: inherit;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+// .entry-wrapper is position: relative (score-page.scss).
+.entry-delete-btn {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #dc3545;
+  color: white;
+  border: none;
+  font-size: 12px;
+  line-height: 18px;
+  padding: 0;
+  cursor: pointer;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media print {
+  .insert-btn-wrap,
+  .entry-delete-btn {
+    display: none;
+  }
+}

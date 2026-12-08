@@ -270,7 +270,8 @@ describe('editing: selecting entries and the panel', () => {
     ]).toEqual(texts);
   });
 
-  it('steps with prev and next, stopping at both ends without adding entries', async () => {
+  // Feature 7 made "next →" on the last entry append one (score-page.entries.spec.ts).
+  it('steps with prev and next, prev stopping at the first entry', async () => {
     await open(`/en/song/${KEY_TWO}`);
     await edit();
     await selectEntry(1);
@@ -280,8 +281,6 @@ describe('editing: selecting entries and the panel', () => {
     expect(panelPosition()).toBe('Entry 1 / 6');
     expect(wrappersWith('entry-selected')).toEqual([0]);
     await selectEntry(4);
-    await click($('.editor-next-btn'));
-    expect(panelPosition()).toBe('Entry 6 / 6');
     await click($('.editor-next-btn'));
     expect(panelPosition()).toBe('Entry 6 / 6');
     expect(wrappersWith('entry-selected')).toEqual([5]);

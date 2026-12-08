@@ -2,8 +2,11 @@
 // Spec: docs/milestones/02-editor/03-edit-mode-and-entry-selection.md
 // Milestone 2, feature 5 "Save and reset" added the saved version and `dirty`.
 // Spec: docs/milestones/02-editor/05-save-and-reset.md
+// Milestone 2, feature 7 "Insert and delete entries" added insertEntry, deleteEntry and
+// selectNextOrAppend. Spec: docs/milestones/02-editor/07-insert-and-delete-entries.md
 import { computed, Signal, signal } from '@angular/core';
 import type { Entry, Song } from '../music/types';
+import { deleteEntry, insertEntry } from './entry-list';
 
 /** A draft copy of a song being edited, with the selected entry. */
 export class SongDraft {
@@ -53,6 +56,34 @@ export class SongDraft {
 
   clearSelection(): void {
     this.selection.set(null);
+  }
+
+  /** The panel's "next": the next entry, or a new quarter rest appended after the last one. */
+  selectNextOrAppend(): void {
+    const index = this.selection();
+    if (index === null) return;
+    if (index === this.entryCount() - 1) this.insertEntry(this.entryCount());
+    else this.selectNext();
+  }
+
+  /** Inserts a quarter rest before `index` (`entryCount` appends) and selects it. */
+  insertEntry(index: number): void {
+    const song = this.song();
+    const next = insertEntry(song, index);
+    if (next === song) return;
+    this.draftSong.set(next);
+    this.selection.set(index);
+  }
+
+  /** Deletes the entry at `index`, keeping the selection on a valid entry. */
+  deleteEntry(index: number): void {
+    const song = this.song();
+    const next = deleteEntry(song, index);
+    if (next === song) return;
+    const selected = this.selection();
+    this.update(() => next); // moves the selection off a deleted last entry
+    // An earlier entry gone: follow the selected one down.
+    if (selected !== null && index < selected) this.selection.set(selected - 1);
   }
 
   /** Records `song`, the snapshot that was saved, as the saved version. */

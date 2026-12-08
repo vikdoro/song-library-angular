@@ -306,3 +306,181 @@ describe('sameSong', () => {
     expect(sameSong(true, false)).toBe(false);
   });
 });
+
+// Milestone 2, feature 7 "Insert and delete entries": insert, delete and the panel's "next".
+// Spec: docs/milestones/02-editor/07-insert-and-delete-entries.md
+
+const QUARTER_REST = { notes: [{ note: 'rest', time: 'fourthRest' }] };
+/** The first note of each entry (fixture two: c, e, g, d1, e1, c1), `rest` for a rest. */
+const firstNotes = (draft: SongDraft) => draft.song().entries.map((e) => e.notes[0].note);
+
+describe('SongDraft: insertEntry', () => {
+  it('inserts a quarter rest before the index and selects it', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.insertEntry(2);
+    expect(firstNotes(draft)).toEqual(['c', 'e', 'rest', 'g', 'd1', 'e1', 'c1']);
+    expect(draft.song().entries[2]).toEqual(QUARTER_REST);
+    expect(draft.entryCount()).toBe(7);
+    expect(draft.selectedIndex()).toBe(2);
+    expect(draft.selectedEntry()).toEqual(QUARTER_REST);
+  });
+
+  it('appends at entryCount and selects the new last entry', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.select(1);
+    draft.insertEntry(6);
+    expect(firstNotes(draft)).toEqual(['c', 'e', 'g', 'd1', 'e1', 'c1', 'rest']);
+    expect(draft.selectedIndex()).toBe(6);
+  });
+
+  it('selects the new entry whatever was selected before', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.select(4);
+    draft.insertEntry(0);
+    expect(draft.selectedIndex()).toBe(0);
+  });
+
+  it('moves the phrase ends with their entries', () => {
+    const draft = new SongDraft({ ...copy(fixtureTwo), phrases: [2, 5] });
+    draft.insertEntry(1);
+    expect(draft.song().phrases).toEqual([3, 6]);
+  });
+
+  it.each([-1, 7, 1.5, Number.NaN])('ignores the invalid index %s', (index) => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.select(3);
+    const before = draft.song();
+    draft.insertEntry(index);
+    expect(draft.song()).toBe(before);
+    expect(draft.selectedIndex()).toBe(3);
+  });
+
+  it('makes the draft dirty, and a delete of the new entry makes it clean again', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.insertEntry(3);
+    expect(draft.dirty()).toBe(true);
+    draft.deleteEntry(3);
+    expect(draft.dirty()).toBe(false);
+  });
+
+  it('never changes the original', () => {
+    const original = copy(fixtureTwo);
+    const draft = new SongDraft(original);
+    draft.insertEntry(0);
+    expect(original).toEqual(fixtureTwo);
+  });
+});
+
+describe('SongDraft: deleteEntry', () => {
+  it('removes the entry', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.deleteEntry(2);
+    expect(firstNotes(draft)).toEqual(['c', 'e', 'd1', 'e1', 'c1']);
+    expect(draft.entryCount()).toBe(5);
+    expect(draft.dirty()).toBe(true);
+  });
+
+  it('leaves nothing selected when nothing was', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.deleteEntry(2);
+    expect(draft.selectedIndex()).toBeNull();
+  });
+
+  it('keeps the selection on the same entry when an earlier one goes', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.select(4); // e1
+    draft.deleteEntry(1);
+    expect(draft.selectedIndex()).toBe(3);
+    expect(draft.selectedEntry()?.notes[0].note).toBe('e1');
+  });
+
+  it('keeps the selection when a later entry goes', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.select(1);
+    draft.deleteEntry(4);
+    expect(draft.selectedIndex()).toBe(1);
+    expect(draft.selectedEntry()?.notes[0].note).toBe('e');
+  });
+
+  it('selects the entry that took the place of the deleted selected one', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.select(2);
+    draft.deleteEntry(2);
+    expect(draft.selectedIndex()).toBe(2);
+    expect(draft.selectedEntry()?.notes[0].note).toBe('d1');
+  });
+
+  it('selects the new last entry when the selected last one goes', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.select(5);
+    draft.deleteEntry(5);
+    expect(draft.selectedIndex()).toBe(4);
+    expect(draft.selectedEntry()?.notes[0].note).toBe('e1');
+  });
+
+  it('moves the phrase ends with their entries', () => {
+    const draft = new SongDraft({ ...copy(fixtureTwo), phrases: [2, 5] });
+    draft.deleteEntry(0);
+    expect(draft.song().phrases).toEqual([1, 4]);
+  });
+
+  it.each([-1, 6, 1.5, Number.NaN])('ignores the invalid index %s', (index) => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.select(3);
+    const before = draft.song();
+    draft.deleteEntry(index);
+    expect(draft.song()).toBe(before);
+    expect(draft.selectedIndex()).toBe(3);
+  });
+
+  it('never deletes the only entry', () => {
+    const one = { ...copy(fixtureTwo), entries: [copy(fixtureTwo).entries[0]] };
+    const draft = new SongDraft(one);
+    draft.select(0);
+    const before = draft.song();
+    draft.deleteEntry(0);
+    expect(draft.song()).toBe(before);
+    expect(draft.entryCount()).toBe(1);
+    expect(draft.selectedIndex()).toBe(0);
+    expect(draft.dirty()).toBe(false);
+  });
+});
+
+describe('SongDraft: selectNextOrAppend', () => {
+  it('steps to the next entry without adding one', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.select(2);
+    draft.selectNextOrAppend();
+    expect(draft.selectedIndex()).toBe(3);
+    expect(draft.entryCount()).toBe(6);
+    expect(draft.dirty()).toBe(false);
+  });
+
+  it('appends a quarter rest after the last entry and selects it', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.select(5);
+    draft.selectNextOrAppend();
+    expect(draft.entryCount()).toBe(7);
+    expect(draft.selectedIndex()).toBe(6);
+    expect(draft.selectedEntry()).toEqual(QUARTER_REST);
+    expect(draft.dirty()).toBe(true);
+    draft.selectNextOrAppend();
+    expect(draft.entryCount()).toBe(8);
+    expect(draft.selectedIndex()).toBe(7);
+  });
+
+  it('does nothing with nothing selected', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.selectNextOrAppend();
+    expect(draft.selectedIndex()).toBeNull();
+    expect(draft.entryCount()).toBe(6);
+  });
+
+  it('leaves selectNext stopping at the last entry (the arrow key)', () => {
+    const draft = new SongDraft(copy(fixtureTwo));
+    draft.select(5);
+    draft.selectNext();
+    expect(draft.selectedIndex()).toBe(5);
+    expect(draft.entryCount()).toBe(6);
+  });
+});
