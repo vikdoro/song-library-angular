@@ -1,0 +1,33 @@
+<div class="editor-tines">
+  @for (note of tines; track note) {
+    <button
+      type="button"
+      class="editor-tine"
+      [class.editor-tine--active]="active(note)"
+      [class.editor-tine--middlec]="note === 'c'"
+      [attr.aria-pressed]="active(note)"
+      [style.background]="active(note) ? tineColor(note) : null"
+      [title]="displayNote(note)"
+      (click)="toggle(note)"
+    >
+      <span class="editor-tine-label">{{ displayNote(note) }}</span>
+    </button>
+  }
+</div>
+
+<div class="editor-row">
+  <span class="editor-label">{{ i18n.t('editor.time') }}</span>
+  <div class="editor-time-btns">
+    @for (t of times; track t.value) {
+      <button
+        type="button"
+        class="editor-time-btn"
+        [class.active]="currentTime() === t.value"
+        [attr.aria-pressed]="currentTime() === t.value"
+        (click)="setTime(t.value)"
+      >
+        {{ t.label }}
+      </button>
+    }
+  </div>
+</div>

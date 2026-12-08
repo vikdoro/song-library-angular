@@ -18,6 +18,8 @@ const EXPECTED: Record<string, { hu: string; en: string }> = {
   'editor.previous': { hu: '← előző', en: '← prev' },
   'editor.next': { hu: 'következő →', en: 'next →' },
   'editor.close': { hu: '× Bezárás', en: '× Close' },
+  // Milestone 2, feature 4: docs/milestones/02-editor/04-note-and-timing-editing.md
+  'editor.time': { hu: 'Hossz:', en: 'Time:' },
 };
 
 describe('translations', () => {

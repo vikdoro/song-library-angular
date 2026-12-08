@@ -44,7 +44,7 @@ An Edit button turns the score into an editor on a draft copy of the song, where
 
 ## 4. Note and timing editing
 
-Status: todo
+Status: done
 
 The panel's tine keyboard adds and removes notes on the selected entry, and the time buttons set its duration.
 

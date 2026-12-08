@@ -13,6 +13,7 @@ const en = {
   'editor.previous': '← prev',
   'editor.next': 'next →',
   'editor.close': '× Close',
+  'editor.time': 'Time:',
 } as const satisfies Record<string, string>;
 
 export type TranslationKey = keyof typeof en;
@@ -29,6 +30,7 @@ const hu: Record<TranslationKey, string> = {
   'editor.previous': '← előző',
   'editor.next': 'következő →',
   'editor.close': '× Bezárás',
+  'editor.time': 'Hossz:',
 };
 
 export const translations: Record<Lang, Record<TranslationKey, string>> = { hu, en };
