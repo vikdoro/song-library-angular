@@ -1,0 +1,30 @@
+<!-- Milestone 2, feature 12 "Phrase editor".
+     Spec: docs/milestones/02-editor/12-phrase-editor.md -->
+<div class="phrase-editor-container">
+  <div #gutter class="phrase-editor-gutter" aria-hidden="true">
+    @for (line of lines(); track $index) {
+      <div class="phrase-gutter-line">
+        {{ $index + 1 }} <span class="phrase-char-count">{{ line.length }}</span>
+      </div>
+    }
+  </div>
+  <textarea
+    #area
+    class="phrase-editor-textarea"
+    wrap="off"
+    spellcheck="false"
+    autocapitalize="off"
+    autocomplete="off"
+    [placeholder]="i18n.t('editor.no-lyrics')"
+    [attr.aria-label]="i18n.t('editor.phrases')"
+    (focus)="onFocus()"
+    (blur)="onBlur()"
+    (keydown)="onKeydown($event)"
+    (beforeinput)="onBeforeInput($event)"
+    (input)="onInput()"
+    (paste)="$event.preventDefault()"
+    (cut)="$event.preventDefault()"
+    (drop)="$event.preventDefault()"
+    (scroll)="syncScroll()"
+  ></textarea>
+</div>

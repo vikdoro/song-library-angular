@@ -151,7 +151,7 @@ Pasted lyrics are split into syllables (Hungarian rules or English patterns) and
 
 ## 12. Phrase editor
 
-Status: todo
+Status: done
 
 The song's phrases are shown as numbered lines with character counts and can be split and joined, as in the old app.
 

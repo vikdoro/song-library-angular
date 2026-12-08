@@ -2,6 +2,8 @@
 // Spec: docs/milestones/02-editor/08-bars-repeats-row-breaks-and-sections.md
 // Milestone 2, feature 11 "Apply, clear and shift lyrics": the Shift lyrics row.
 // Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md
+// Milestone 2, feature 12 "Phrase editor": "Phrase break before".
+// Spec: docs/milestones/02-editor/12-phrase-editor.md
 import { Component, computed, inject, input } from '@angular/core';
 import { I18n } from '../../i18n/i18n';
 import type { TranslationKey } from '../../i18n/translations';
@@ -18,6 +20,7 @@ import {
 } from '../entry-edits';
 import { SongDraft } from '../song-draft';
 import { shiftLyricsBackward, shiftLyricsForward } from '../song-lyrics';
+import { canTogglePhraseBreak, phraseStarts, togglePhraseBreak } from '../song-phrases';
 
 interface FlagBox {
   readonly id: string;
@@ -68,7 +71,17 @@ export class EntryFlags {
   protected readonly toggleSectionStart = toggleSectionStart;
   protected readonly shiftLyricsBackward = shiftLyricsBackward;
   protected readonly shiftLyricsForward = shiftLyricsForward;
+  protected readonly togglePhraseBreak = togglePhraseBreak;
   protected readonly entry = computed(() => this.draft().selectedEntry());
+  /** A phrase starts at the selected entry. */
+  protected readonly phraseBreak = computed(() => {
+    const index = this.draft().selectedIndex();
+    return index !== null && phraseStarts(this.draft().song().phrases).has(index);
+  });
+  protected readonly canTogglePhraseBreak = computed(() => {
+    const index = this.draft().selectedIndex();
+    return index !== null && canTogglePhraseBreak(this.draft().song(), index);
+  });
 
   protected checked(flag: FlagBox): boolean {
     const entry = this.entry();

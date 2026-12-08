@@ -1,5 +1,7 @@
 <!-- Milestone 2, feature 11 "Apply, clear and shift lyrics": the Lyrics button and its block.
      Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md -->
+<!-- Milestone 2, feature 12 "Phrase editor": the phrase-start marks.
+     Spec: docs/milestones/02-editor/12-phrase-editor.md -->
 @if (song(); as song) {
   <div class="menu-container">
     <div>
@@ -113,6 +115,7 @@
                     class="entry-wrapper"
                     [class.entry-editable]="editing()"
                     [class.entry-selected]="draft()?.selectedIndex() === view.index"
+                    [class.phrase-start]="phraseStarts().has(view.index)"
                     (click)="selectEntry(view.index)"
                   >
                     @if (editing() && (draft()?.entryCount() ?? 0) > 1) {

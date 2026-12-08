@@ -76,6 +76,10 @@ const EXPECTED: Record<string, { hu: string; en: string }> = {
   'editor.shift-lyrics': { hu: 'Szöveg léptetése', en: 'Shift lyrics' },
   'editor.shift-lyrics-backward': { hu: 'Szöveg húzása hátra', en: 'Pull lyrics backward' },
   'editor.shift-lyrics-forward': { hu: 'Szöveg tolása előre', en: 'Push lyrics forward' },
+  // Milestone 2, feature 12: docs/milestones/02-editor/12-phrase-editor.md
+  'editor.phrases': { hu: 'Frázisok', en: 'Phrases' },
+  'editor.no-lyrics': { hu: 'Még nincs dalszöveg', en: 'No lyrics yet' },
+  'editor.phrase-break': { hu: 'Frázishatár előtte', en: 'Phrase break before' },
 };
 
 describe('translations', () => {

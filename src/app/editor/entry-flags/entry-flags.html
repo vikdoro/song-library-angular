@@ -11,6 +11,17 @@
       {{ i18n.t(flag.label) }}
     </label>
   }
+  <!-- Milestone 2, feature 12: docs/milestones/02-editor/12-phrase-editor.md -->
+  <label class="editor-flag">
+    <input
+      type="checkbox"
+      data-flag="phraseBreak"
+      [checked]="phraseBreak()"
+      [disabled]="!canTogglePhraseBreak()"
+      (change)="shift(togglePhraseBreak)"
+    />
+    {{ i18n.t('editor.phrase-break') }}
+  </label>
 </div>
 
 <div class="editor-row editor-section">

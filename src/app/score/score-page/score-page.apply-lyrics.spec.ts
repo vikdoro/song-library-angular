@@ -2,6 +2,8 @@
 // Apply and Clear, the language they split in, the Shift lyrics buttons, Shift+arrows in the score,
 // and focusing the syllable field clear of the sticky header whatever its height.
 // Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md
+// Milestone 2, feature 12 "Phrase editor" put the phrase box first in the block.
+// Spec: docs/milestones/02-editor/12-phrase-editor.md
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -243,7 +245,11 @@ describe('apply lyrics: the header', () => {
     await open(`/${lang}/song/${KEY_TWO}`);
     await edit();
     await toggleLyrics();
-    expect(shape(block())).toEqual(['textarea.lyrics-textarea', 'div.lyrics-input-actions']);
+    expect(shape(block())).toEqual([
+      'app-phrase-editor.', // feature 12
+      'textarea.lyrics-textarea',
+      'div.lyrics-input-actions',
+    ]);
     expect(shape($('app-lyrics-input > .lyrics-input-actions'))).toEqual([
       'button.apply-lyrics-btn',
       'button.apply-lyrics-btn clear-lyrics-btn',

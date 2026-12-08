@@ -1,6 +1,8 @@
 // Milestone 2, feature 8 "Bars, repeats, row breaks and sections": the panel's flags, the score
 // redrawing from them, the list of forced row starts and the panel's height.
 // Spec: docs/milestones/02-editor/08-bars-repeats-row-breaks-and-sections.md
+// Milestone 2, feature 12 "Phrase editor" added "Phrase break before" to the flags row.
+// Spec: docs/milestones/02-editor/12-phrase-editor.md
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -135,12 +137,28 @@ describe('flags: the panel rows', () => {
     [
       'en',
       'Flags:',
-      ['Bar end', 'New row (A5)', 'New row (A4)', 'Repeat start', 'Repeat end', 'Hidden'],
+      [
+        'Bar end',
+        'New row (A5)',
+        'New row (A4)',
+        'Repeat start',
+        'Repeat end',
+        'Hidden',
+        'Phrase break before', // feature 12
+      ],
     ],
     [
       'hu',
       'Jelölők:',
-      ['Ütem vége', 'Új sor (A5)', 'Új sor (A4)', 'Ismétlés eleje', 'Ismétlés vége', 'Rejtett'],
+      [
+        'Ütem vége',
+        'Új sor (A5)',
+        'Új sor (A4)',
+        'Ismétlés eleje',
+        'Ismétlés vége',
+        'Rejtett',
+        'Frázishatár előtte', // feature 12
+      ],
     ],
   ])('labels the flag checkboxes in the old order (/%s)', async (lang, title, labels) => {
     await open(`/${lang}/song/${KEY_TWO}`);
@@ -150,12 +168,12 @@ describe('flags: the panel rows', () => {
     const children = Array.from(row?.children ?? []) as HTMLElement[];
     expect(children.map((c) => c.localName + '.' + c.className)).toEqual([
       'span.editor-label',
-      ...Array(6).fill('label.editor-flag'),
+      ...Array(7).fill('label.editor-flag'),
     ]);
     expect(squash(children[0].textContent)).toBe(title);
     const checkboxes = children.slice(1).map((label) => label.querySelector('input'));
-    expect(checkboxes.map((c) => c?.type)).toEqual(Array(6).fill('checkbox'));
-    expect(checkboxes.map((c) => c?.dataset['flag'])).toEqual(FLAGS);
+    expect(checkboxes.map((c) => c?.type)).toEqual(Array(7).fill('checkbox'));
+    expect(checkboxes.map((c) => c?.dataset['flag'])).toEqual([...FLAGS, 'phraseBreak']);
     expect(children.slice(1).map((label) => squash(label.textContent))).toEqual(labels);
   });
 

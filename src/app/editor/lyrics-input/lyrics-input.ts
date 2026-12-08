@@ -1,14 +1,19 @@
 // Milestone 2, feature 11 "Apply, clear and shift lyrics": the Lyrics block of the editor header.
 // Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md
+// Milestone 2, feature 12 "Phrase editor": the phrase box first, and phrase detection on Apply.
+// Spec: docs/milestones/02-editor/12-phrase-editor.md
 import { Component, inject, input, model } from '@angular/core';
 import { I18n } from '../../i18n/i18n';
 import type { LyricsLang } from '../../lyrics/syllabify';
+import { PhraseEditor } from '../phrase-editor/phrase-editor';
 import { SongDraft } from '../song-draft';
-import { applyLyrics, clearLyrics } from '../song-lyrics';
+import { clearLyrics } from '../song-lyrics';
+import { applyLyricsAndPhrases } from '../song-phrases';
 
-/** The textarea for raw lyrics, with Apply and Clear. */
+/** The phrase box, then the textarea for raw lyrics with Apply and Clear. */
 @Component({
   selector: 'app-lyrics-input',
+  imports: [PhraseEditor],
   templateUrl: './lyrics-input.html',
   styleUrl: './lyrics-input.scss',
 })
@@ -27,7 +32,7 @@ export class LyricsInput {
 
   protected apply(): void {
     if (!this.text().trim()) return;
-    this.draft().update((song) => applyLyrics(song, this.text(), this.lang()));
+    this.draft().update((song) => applyLyricsAndPhrases(song, this.text(), this.lang()));
   }
 
   protected clear(): void {

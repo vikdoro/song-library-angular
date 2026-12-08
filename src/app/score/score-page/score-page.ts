@@ -17,6 +17,8 @@
 // Milestone 2, feature 11 "Apply, clear and shift lyrics": the Lyrics toggle, Shift+arrows and
 // scrolling the syllable field clear of the sticky header.
 // Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md
+// Milestone 2, feature 12 "Phrase editor": the phrase-start marks.
+// Spec: docs/milestones/02-editor/12-phrase-editor.md
 import {
   afterNextRender,
   Component,
@@ -42,6 +44,7 @@ import { SongDetails } from '../../editor/song-details/song-details';
 import { SongDraft } from '../../editor/song-draft';
 import { setTitle } from '../../editor/song-edits';
 import { shiftLyricsBackward, shiftLyricsForward } from '../../editor/song-lyrics';
+import { phraseStarts } from '../../editor/song-phrases';
 import type { LeaveGuarded } from '../../editor/unsaved-changes.guard';
 import { I18n } from '../../i18n/i18n';
 import { lyricsLangFor } from '../../lyrics/syllabify';
@@ -140,6 +143,8 @@ export class ScorePage implements LeaveGuarded {
     const draft = this.draft();
     return draft ? forcedRowStarts(draft.song()) : null;
   });
+  /** The entries marked as phrase starts; none outside edit mode. */
+  protected readonly phraseStarts = computed(() => phraseStarts(this.draft()?.song().phrases));
 
   constructor() {
     // Only while dirty: a permanent listener can disable the back/forward cache.

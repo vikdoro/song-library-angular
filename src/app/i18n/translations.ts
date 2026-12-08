@@ -1,5 +1,7 @@
 // Milestone 2, feature 11 "Apply, clear and shift lyrics": the lyrics keys.
 // Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md
+// Milestone 2, feature 12 "Phrase editor": the phrase keys.
+// Spec: docs/milestones/02-editor/12-phrase-editor.md
 import { DEFAULT_LANG, isLang, Lang } from './lang';
 
 // `en` defines the keys; `hu` must provide every one of them.
@@ -40,6 +42,9 @@ const en = {
   'editor.shift-lyrics': 'Shift lyrics',
   'editor.shift-lyrics-backward': 'Pull lyrics backward',
   'editor.shift-lyrics-forward': 'Push lyrics forward',
+  'editor.phrases': 'Phrases',
+  'editor.no-lyrics': 'No lyrics yet',
+  'editor.phrase-break': 'Phrase break before',
   'editor.time-signature': 'Time:',
   'editor.row-length': 'Row length:',
   'editor.bpm': 'BPM:',
@@ -101,6 +106,9 @@ const hu: Record<TranslationKey, string> = {
   'editor.shift-lyrics': 'Szöveg léptetése',
   'editor.shift-lyrics-backward': 'Szöveg húzása hátra',
   'editor.shift-lyrics-forward': 'Szöveg tolása előre',
+  'editor.phrases': 'Frázisok',
+  'editor.no-lyrics': 'Még nincs dalszöveg',
+  'editor.phrase-break': 'Frázishatár előtte',
   'editor.time-signature': 'Ütemmutató:',
   'editor.row-length': 'Sorhossz:',
   'editor.bpm': 'Tempó (BPM):',
