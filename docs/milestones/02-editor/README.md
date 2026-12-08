@@ -190,7 +190,7 @@ A visitor can create a song from the list, which opens in the editor and lives o
 
 ## 15. Parity check and release
 
-Status: built
+Status: done
 
 The editor is compared with the old app, differences are fixed, and the result is deployed.
 

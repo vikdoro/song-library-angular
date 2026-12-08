@@ -1,6 +1,6 @@
 # Parity check and release
 
-Status: built
+Status: done
 
 Milestone 2, feature 15. Feature list: [README.md](README.md). Plan: [../../plan.md](../../plan.md). Previous feature: [14-create-and-delete-songs.md](14-create-and-delete-songs.md). How milestone 1 did it: [../01-song-list-and-score-viewer/09-parity-check-and-release.md](../01-song-list-and-score-viewer/09-parity-check-and-release.md).
 
@@ -201,7 +201,7 @@ Local parity work, run on 2026-12-08 at `HEAD` `dfac631` plus this feature's unc
 - **Afterwards:** nothing listens on 1236 or 8788, and `git -C ~/dev/song-library status --short` prints nothing. The scratch copy of the old repo was **not** deleted: the removal was denied by the executor's permission settings. It is the `old-editor` folder in the executor's scratch folder, under `/private/tmp`.
 - **Parity fixes (Behavior 9):** none needed.
 - **By eye** (headless Chrome screenshots on macOS, not a person): the first, second, third, ninth and tenth time buttons show empty boxes, as expected. On the preview, "+ New song" opens the new song in the editor with "Delete song", and the list marks it "Yours", matching "Using the app". A person's look is still open (non-blocking).
-- **Release step:** not run. It waits for the user's approval.
+- **Release step:** run on 2026-12-08 from `4f5e63d`, after the user's approval. `npm run deploy` succeeded. Against `https://song-library-angular.pages.dev`: the editor smoke printed `PASS: all 8 checks` and milestone 1's release smoke `PASS: all 16 checks`. The by-eye look on a desktop browser and a phone is still open (non-blocking).
 
 ## Appendix A: the old editor in a scratch copy, and the golden capture
 
