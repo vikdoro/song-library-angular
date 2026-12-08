@@ -18,7 +18,7 @@ Saving a song through the store keeps the whole document in the browser, where i
 
 ## 2. Song validation
 
-Status: todo
+Status: done
 
 The old validator's rules (`scripts/lib/validate-song.mjs`) are ported as a plain function that returns errors and warnings.
 
