@@ -1,7 +1,10 @@
 // Milestone 2, feature 4 "Note and timing editing": pure edits of one entry.
 // Spec: docs/milestones/02-editor/04-note-and-timing-editing.md
 // The rules are ported from the old KalimbaPrintSong.vue, quirks included.
+// Milestone 2, feature 8 "Bars, repeats, row breaks and sections" added the flag edits.
+// Spec: docs/milestones/02-editor/08-bars-repeats-row-breaks-and-sections.md
 import type { Entry, NoteName, NoteTime, Song } from '../music/types';
+import type { PrintSize } from '../print/page-sizes';
 
 export interface TimeOption {
   readonly value: NoteTime;
@@ -92,4 +95,53 @@ export function replaceEntry(song: Song, index: number, change: (entry: Entry) =
 /** The old `getNoteColor`. */
 export function tineColor(note: string): string {
   return NOTE_COLORS[note.replace(/[0-9]/g, '')] ?? '#888';
+}
+
+/** The on/off flags of an entry that the panel toggles directly. */
+export type EntryFlag = 'endsBar' | 'startsRepeat' | 'endsRepeat' | 'hidden';
+
+/** A copy of the entry without `keys`: an unset key is left out, never set to `undefined`. */
+function omit(
+  entry: Entry,
+  ...keys: (EntryFlag | 'forcedRowStart' | 'sectionStart' | 'sectionLabel')[]
+): Entry {
+  const copy = { ...entry };
+  for (const key of keys) delete copy[key];
+  return copy;
+}
+
+/** Sets `flag` to `true`, or removes the key when it was truthy (old `toggleFlag`). */
+export function toggleFlag(entry: Entry, flag: EntryFlag): Entry {
+  return entry[flag] ? omit(entry, flag) : { ...entry, [flag]: true };
+}
+
+/** The entry starts a row at `size`. */
+export function hasForcedRowStart(entry: Entry, size: PrintSize): boolean {
+  return !!entry.forcedRowStart?.includes(size);
+}
+
+/** Adds `size` to the end of `forcedRowStart` or removes it; an emptied list removes the key. */
+export function toggleForcedRowStart(entry: Entry, size: PrintSize): Entry {
+  const sizes = entry.forcedRowStart ?? [];
+  const next = hasForcedRowStart(entry, size) ? sizes.filter((s) => s !== size) : [...sizes, size];
+  return next.length ? { ...entry, forcedRowStart: next } : omit(entry, 'forcedRowStart');
+}
+
+/** Sets `sectionStart: true`, or removes both `sectionStart` and `sectionLabel`. */
+export function toggleSectionStart(entry: Entry): Entry {
+  return entry.sectionStart
+    ? omit(entry, 'sectionStart', 'sectionLabel')
+    : { ...entry, sectionStart: true };
+}
+
+/** Sets `sectionLabel` as typed; an empty string removes the key. */
+export function setSectionLabel(entry: Entry, label: string): Entry {
+  return label ? { ...entry, sectionLabel: label } : omit(entry, 'sectionLabel');
+}
+
+/** The 0-based indices of the entries that start a row, per size, in song order. */
+export function forcedRowStarts(song: Song): Record<PrintSize, number[]> {
+  const indices = (size: PrintSize) =>
+    song.entries.flatMap((entry, i) => (hasForcedRowStart(entry, size) ? [i] : []));
+  return { a4: indices('a4'), a5: indices('a5') };
 }

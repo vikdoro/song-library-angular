@@ -1,0 +1,44 @@
+// The "Flags" row of the old KalimbaPrintSong.vue panel and the new section row (milestone 2,
+// feature 8). .editor-row and .editor-label repeat note-editor.scss, whose rules are scoped.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.editor-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.editor-label {
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 50px;
+  white-space: nowrap;
+}
+
+.editor-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.editor-section-label {
+  font: inherit;
+  font-size: 13px;
+  padding: 3px 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  width: 10em;
+  max-width: 100%;
+
+  &:disabled {
+    background: #f5f5f5;
+  }
+}

@@ -27,6 +27,18 @@
               </button>
             }
           </div>
+          @if (rowStarts(); as rs) {
+            @if (rs.a4.length || rs.a5.length) {
+              <div class="forced-row-starts">
+                @if (rs.a4.length) {
+                  <span>{{ i18n.t('editor.row-starts-a4') }} {{ entryNumbers(rs.a4) }}</span>
+                }
+                @if (rs.a5.length) {
+                  <span>{{ i18n.t('editor.row-starts-a5') }} {{ entryNumbers(rs.a5) }}</span>
+                }
+              </div>
+            }
+          }
         </div>
         <div class="note-container">
           @for (row of rows(); track $index) {

@@ -8,11 +8,14 @@
 // Spec: docs/milestones/02-editor/06-unsaved-changes-guard.md
 // Milestone 2, feature 7 "Insert and delete entries": the "+" and "×" controls.
 // Spec: docs/milestones/02-editor/07-insert-and-delete-entries.md
+// Milestone 2, feature 8 "Bars, repeats, row breaks and sections": the list of forced row starts.
+// Spec: docs/milestones/02-editor/08-bars-repeats-row-breaks-and-sections.md
 import { Component, computed, effect, inject, linkedSignal, resource } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { EditorPanel } from '../../editor/editor-panel/editor-panel';
+import { forcedRowStarts } from '../../editor/entry-edits';
 import { SaveControls } from '../../editor/save-controls/save-controls';
 import { SongDraft } from '../../editor/song-draft';
 import type { LeaveGuarded } from '../../editor/unsaved-changes.guard';
@@ -83,6 +86,11 @@ export class ScorePage implements LeaveGuarded {
   });
   protected readonly time = computed(() => timeSignature(this.shown()?.time ?? ''));
   protected readonly verseGroups = computed(() => verseGroups(this.shown()?.verses ?? []));
+  /** Listed in edit mode, which does not show forced row starts in its rows. */
+  protected readonly rowStarts = computed(() => {
+    const draft = this.draft();
+    return draft ? forcedRowStarts(draft.song()) : null;
+  });
 
   constructor() {
     // Only while dirty: a permanent listener can disable the back/forward cache.
@@ -120,6 +128,11 @@ export class ScorePage implements LeaveGuarded {
   protected onRestored(): void {
     this.draft.set(null);
     this.stored.reload();
+  }
+
+  /** The 1-based numbers of the entries, as the panel counts them. */
+  protected entryNumbers(indices: number[]): string {
+    return indices.map((i) => i + 1).join(', ');
   }
 
   protected selectEntry(index: number): void {

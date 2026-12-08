@@ -11,6 +11,15 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  // Capped, with its own scroll; the score pads by the same (score-page.editing.scss).
+  max-height: 50vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  // The capped column must scroll, not squash its rows.
+  > * {
+    flex-shrink: 0;
+  }
 }
 
 .editor-panel-header {
@@ -21,6 +30,14 @@
   row-gap: 6px;
   font-size: 14px;
   font-weight: 600;
+  // Stays on top while the panel scrolls. A sticky box stops at the panel's padding edge, so the
+  // header takes over the 12px top padding to let nothing show through above it.
+  position: sticky;
+  top: -12px;
+  margin-top: -12px;
+  padding-top: 12px;
+  z-index: 1;
+  background: #fff;
 
   span {
     white-space: nowrap;

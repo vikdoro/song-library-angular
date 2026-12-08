@@ -1,0 +1,35 @@
+<div class="editor-row editor-flags">
+  <span class="editor-label">{{ i18n.t('editor.flags') }}</span>
+  @for (flag of flags; track flag.id) {
+    <label class="editor-flag">
+      <input
+        type="checkbox"
+        [attr.data-flag]="flag.id"
+        [checked]="checked(flag)"
+        (change)="toggle(flag.toggle)"
+      />
+      {{ i18n.t(flag.label) }}
+    </label>
+  }
+</div>
+
+<div class="editor-row editor-section">
+  <label class="editor-flag">
+    <input
+      type="checkbox"
+      data-flag="sectionStart"
+      [checked]="!!entry()?.sectionStart"
+      (change)="toggle(toggleSectionStart)"
+    />
+    {{ i18n.t('editor.section-start') }}
+  </label>
+  <input
+    type="text"
+    class="editor-section-label"
+    [value]="entry()?.sectionLabel ?? ''"
+    [disabled]="!entry()?.sectionStart"
+    [placeholder]="i18n.t('editor.section-label')"
+    [attr.aria-label]="i18n.t('editor.section-label')"
+    (input)="setLabel($event)"
+  />
+</div>

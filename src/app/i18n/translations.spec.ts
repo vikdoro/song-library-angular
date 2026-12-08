@@ -39,6 +39,18 @@ const EXPECTED: Record<string, { hu: string; en: string }> = {
     en: 'Discard unsaved changes?',
   },
   'songs.edited': { hu: 'Módosítva', en: 'Edited' },
+  // Milestone 2, feature 8: docs/milestones/02-editor/08-bars-repeats-row-breaks-and-sections.md
+  'editor.flags': { hu: 'Jelölők:', en: 'Flags:' },
+  'editor.ends-bar': { hu: 'Ütem vége', en: 'Bar end' },
+  'editor.row-start-a5': { hu: 'Új sor (A5)', en: 'New row (A5)' },
+  'editor.row-start-a4': { hu: 'Új sor (A4)', en: 'New row (A4)' },
+  'editor.starts-repeat': { hu: 'Ismétlés eleje', en: 'Repeat start' },
+  'editor.ends-repeat': { hu: 'Ismétlés vége', en: 'Repeat end' },
+  'editor.hidden': { hu: 'Rejtett', en: 'Hidden' },
+  'editor.section-start': { hu: 'Szakasz eleje', en: 'Section start' },
+  'editor.section-label': { hu: 'Szakasz neve', en: 'Section label' },
+  'editor.row-starts-a4': { hu: 'Új sorok (A4):', en: 'New rows (A4):' },
+  'editor.row-starts-a5': { hu: 'Új sorok (A5):', en: 'New rows (A5):' },
 };
 
 describe('translations', () => {

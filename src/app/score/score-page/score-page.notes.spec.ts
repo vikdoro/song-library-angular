@@ -152,6 +152,7 @@ describe('notes: the panel', () => {
     expect(Array.from(panel?.children ?? []).map((c) => c.localName + '.' + c.className)).toEqual([
       'div.editor-panel-header',
       'app-note-editor.',
+      'app-entry-flags.', // feature 8
       'div.editor-delete-row', // feature 7
     ]);
     const editor = $('app-note-editor');

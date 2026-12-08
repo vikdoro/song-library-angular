@@ -98,7 +98,7 @@ Entries can be inserted before any entry or at the end, and deleted, as in the o
 
 ## 8. Bars, repeats, row breaks and sections
 
-Status: todo
+Status: done
 
 The panel sets the selected entry's flags: bar end, repeat start and end, hidden, forced row start for A4 and A5, and section start and label.
 

@@ -1,10 +1,22 @@
 // Milestone 2, feature 7 "Insert and delete entries": the "+" and "×" controls of the editor, with
 // the values of the old KalimbaPrintSong.vue. A second file to fit the per-file style budget.
 // Spec: docs/milestones/02-editor/07-insert-and-delete-entries.md
+// Milestone 2, feature 8 "Bars, repeats, row breaks and sections": the padding and the list of
+// forced row starts (the old .edit-meta-row look).
+// Spec: docs/milestones/02-editor/08-bars-repeats-row-breaks-and-sections.md
 
-// Room to scroll the last row clear of the fixed editor panel.
+// The panel is capped at 50vh (editor-panel.scss), so this always lets the last row scroll clear.
 .song-container--panel-open {
-  padding-bottom: 320px;
+  padding-bottom: 50vh;
+}
+
+.forced-row-starts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font-size: 14px;
 }
 
 .insert-btn-wrap {
