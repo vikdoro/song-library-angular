@@ -33,3 +33,26 @@
     (input)="setLabel($event)"
   />
 </div>
+
+<!-- Milestone 2, feature 11: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md -->
+<div class="editor-row editor-lyrics-shift">
+  <button
+    type="button"
+    class="lyrics-shift-btn lyrics-shift-backward"
+    [title]="i18n.t('editor.shift-lyrics-backward')"
+    [attr.aria-label]="i18n.t('editor.shift-lyrics-backward')"
+    (click)="shift(shiftLyricsBackward)"
+  >
+    ◀
+  </button>
+  <span class="editor-label">{{ i18n.t('editor.shift-lyrics') }}</span>
+  <button
+    type="button"
+    class="lyrics-shift-btn lyrics-shift-forward"
+    [title]="i18n.t('editor.shift-lyrics-forward')"
+    [attr.aria-label]="i18n.t('editor.shift-lyrics-forward')"
+    (click)="shift(shiftLyricsForward)"
+  >
+    ▶
+  </button>
+</div>

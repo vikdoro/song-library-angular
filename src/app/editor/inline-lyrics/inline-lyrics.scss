@@ -1,5 +1,8 @@
 // The .inline-lyrics-input of the old KalimbaPrintSong.vue (milestone 2, feature 10), over the
 // bottom of the selected .entry-wrapper, which is position: relative (score-page.scss).
+// Milestone 2, feature 11 "Apply, clear and shift lyrics": ScorePage scrolls the
+// field into view by measuring, so it has no scroll-margin.
+// Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md
 :host {
   position: absolute;
   bottom: 0;
@@ -18,9 +21,6 @@
   border-radius: 3px;
   text-align: center;
   background: #fff;
-  // Focusing scrolls the field clear of the sticky header and the panel (capped at 50vh).
-  scroll-margin-top: 120px;
-  scroll-margin-bottom: calc(50vh + 16px);
 }
 
 @media print {

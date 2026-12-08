@@ -1,0 +1,18 @@
+<!-- Milestone 2, feature 11 "Apply, clear and shift lyrics".
+     Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md -->
+<textarea
+  class="lyrics-textarea"
+  rows="2"
+  [value]="text()"
+  [placeholder]="i18n.t('editor.lyrics-text')"
+  [attr.aria-label]="i18n.t('editor.lyrics-text')"
+  (input)="onInput($event)"
+></textarea>
+<div class="lyrics-input-actions">
+  <button type="button" class="apply-lyrics-btn" (click)="apply()">
+    {{ i18n.t('editor.apply-lyrics') }}
+  </button>
+  <button type="button" class="apply-lyrics-btn clear-lyrics-btn" (click)="clear()">
+    {{ i18n.t('editor.clear-lyrics') }}
+  </button>
+</div>

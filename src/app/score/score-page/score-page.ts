@@ -14,6 +14,9 @@
 // Spec: docs/milestones/02-editor/09-song-details.md
 // Milestone 2, feature 10 "Inline lyrics": the syllable field and Enter to focus it.
 // Spec: docs/milestones/02-editor/10-inline-lyrics.md
+// Milestone 2, feature 11 "Apply, clear and shift lyrics": the Lyrics toggle, Shift+arrows and
+// scrolling the syllable field clear of the sticky header.
+// Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md
 import {
   afterNextRender,
   Component,
@@ -32,12 +35,16 @@ import { map } from 'rxjs';
 import { EditorPanel } from '../../editor/editor-panel/editor-panel';
 import { forcedRowStarts } from '../../editor/entry-edits';
 import { InlineLyrics } from '../../editor/inline-lyrics/inline-lyrics';
+import { LyricsInput } from '../../editor/lyrics-input/lyrics-input';
+import { revealOffset } from '../../editor/reveal';
 import { SaveControls } from '../../editor/save-controls/save-controls';
 import { SongDetails } from '../../editor/song-details/song-details';
 import { SongDraft } from '../../editor/song-draft';
 import { setTitle } from '../../editor/song-edits';
+import { shiftLyricsBackward, shiftLyricsForward } from '../../editor/song-lyrics';
 import type { LeaveGuarded } from '../../editor/unsaved-changes.guard';
 import { I18n } from '../../i18n/i18n';
+import { lyricsLangFor } from '../../lyrics/syllabify';
 import { SongStore } from '../../music/store/song-store';
 import type { Song } from '../../music/types';
 import { KalimbaEntry } from '../kalimba-entry/kalimba-entry';
@@ -46,7 +53,15 @@ import { printSizeFromQuery, scoreRows, timeSignature, verseGroups } from '../sc
 /** The page at `/:lang/song/:key`: the score (read-only or in the editor), or "not found". */
 @Component({
   selector: 'app-score-page',
-  imports: [EditorPanel, InlineLyrics, KalimbaEntry, RouterLink, SaveControls, SongDetails],
+  imports: [
+    EditorPanel,
+    InlineLyrics,
+    KalimbaEntry,
+    LyricsInput,
+    RouterLink,
+    SaveControls,
+    SongDetails,
+  ],
   templateUrl: './score-page.html',
   styleUrls: ['./score-page.scss', './score-page.editing.scss'],
   host: {
@@ -100,6 +115,18 @@ export class ScorePage implements LeaveGuarded {
   protected readonly editing = computed(() => this.draft() !== null);
   /** The Details block of the editor header is open. */
   protected readonly detailsOpen = signal(false);
+  /** The Lyrics block of the editor header is open; never together with the Details block. */
+  protected readonly lyricsOpen = signal(false);
+  /** The raw text of the Lyrics block, kept while it is closed. */
+  protected readonly lyricsText = signal('');
+  /** How Apply splits: by the song's locale, else its list language, else the page language. */
+  protected readonly lyricsLang = computed(() => {
+    const listLang = this.stored.hasValue() ? this.stored.value().lang : undefined;
+    return lyricsLangFor(
+      this.draft()?.song().locale,
+      listLang === 'hu' || listLang === 'en' ? listLang : this.i18n.lang(),
+    );
+  });
   protected readonly shown = computed(() => this.draft()?.song() ?? this.song());
 
   protected readonly rows = computed(() => {
@@ -136,11 +163,19 @@ export class ScorePage implements LeaveGuarded {
     const song = this.song();
     if (!song) return;
     this.detailsOpen.set(false);
+    this.lyricsOpen.set(false);
+    this.lyricsText.set('');
     this.draft.set(new SongDraft(song));
   }
 
   protected toggleDetails(): void {
     this.detailsOpen.update((open) => !open);
+    this.lyricsOpen.set(false);
+  }
+
+  protected toggleLyrics(): void {
+    this.lyricsOpen.update((open) => !open);
+    this.detailsOpen.set(false);
   }
 
   protected setTitle(event: Event): void {
@@ -183,34 +218,58 @@ export class ScorePage implements LeaveGuarded {
 
   /**
    * Escape closes the panel or leaves the page; Enter goes to the lyrics field; the arrows step
-   * through the entries.
+   * through the entries, and with Shift they shift the lyrics from the selected entry.
    */
   protected onKeydown(event: KeyboardEvent): void {
     const draft = this.draft();
-    const hasSelection = !!draft && draft.selectedIndex() !== null;
+    const index = draft?.selectedIndex() ?? null;
 
     if (event.key === 'Escape') {
-      if (hasSelection) draft.clearSelection();
+      if (draft && index !== null) draft.clearSelection();
       else this.backToList();
       return;
     }
 
-    if (!hasSelection || !['Enter', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-    if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!draft || index === null) return;
+    if (!['Enter', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'Enter' && event.shiftKey) return;
     const tag = (event.target as HTMLElement).tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
     event.preventDefault();
-    if (event.key === 'Enter') this.focusLyrics();
-    else if (event.key === 'ArrowLeft') draft.selectPrevious();
-    else draft.selectNext();
+    if (event.key === 'Enter') {
+      this.focusLyrics();
+    } else if (event.shiftKey) {
+      const shift = event.key === 'ArrowLeft' ? shiftLyricsBackward : shiftLyricsForward;
+      draft.update((song) => shift(song, index));
+    } else if (event.key === 'ArrowLeft') {
+      draft.selectPrevious();
+    } else {
+      draft.selectNext();
+    }
   }
 
-  /** Focuses the selected entry's lyrics field, once it is rendered. */
+  /**
+   * Focuses the selected entry's lyrics field, once it is rendered, and scrolls it between the
+   * sticky header and the panel, whatever their heights.
+   */
   protected focusLyrics(): void {
     afterNextRender(
-      () =>
-        this.host.nativeElement.querySelector<HTMLInputElement>('.inline-lyrics-input')?.focus(),
+      () => {
+        const find = (selector: string) =>
+          this.host.nativeElement.querySelector<HTMLElement>(selector);
+        const field = find('.inline-lyrics-input');
+        const header = find('.title-container');
+        if (!field || !header) return;
+        field.focus({ preventScroll: true });
+        const offset = revealOffset(
+          field.getBoundingClientRect(),
+          header.getBoundingClientRect().bottom,
+          find('.editor-panel')?.getBoundingClientRect().top ?? window.innerHeight,
+        );
+        if (offset) window.scrollBy(0, offset);
+      },
       { injector: this.injector },
     );
   }

@@ -1,9 +1,11 @@
 // Milestone 2, feature 8 "Bars, repeats, row breaks and sections": the flags of the selected entry.
 // Spec: docs/milestones/02-editor/08-bars-repeats-row-breaks-and-sections.md
+// Milestone 2, feature 11 "Apply, clear and shift lyrics": the Shift lyrics row.
+// Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md
 import { Component, computed, inject, input } from '@angular/core';
 import { I18n } from '../../i18n/i18n';
 import type { TranslationKey } from '../../i18n/translations';
-import type { Entry } from '../../music/types';
+import type { Entry, Song } from '../../music/types';
 import type { PrintSize } from '../../print/page-sizes';
 import {
   EntryFlag,
@@ -15,6 +17,7 @@ import {
   toggleSectionStart,
 } from '../entry-edits';
 import { SongDraft } from '../song-draft';
+import { shiftLyricsBackward, shiftLyricsForward } from '../song-lyrics';
 
 interface FlagBox {
   readonly id: string;
@@ -51,7 +54,7 @@ const FLAG_BOXES: readonly FlagBox[] = [
   flagBox('hidden', 'editor.hidden'),
 ];
 
-/** Edits the flags and the section start of the selected entry. */
+/** Edits the flags and the section start of the selected entry, and shifts lyrics from it. */
 @Component({
   selector: 'app-entry-flags',
   templateUrl: './entry-flags.html',
@@ -63,6 +66,8 @@ export class EntryFlags {
   protected readonly i18n = inject(I18n);
   protected readonly flags = FLAG_BOXES;
   protected readonly toggleSectionStart = toggleSectionStart;
+  protected readonly shiftLyricsBackward = shiftLyricsBackward;
+  protected readonly shiftLyricsForward = shiftLyricsForward;
   protected readonly entry = computed(() => this.draft().selectedEntry());
 
   protected checked(flag: FlagBox): boolean {
@@ -73,6 +78,12 @@ export class EntryFlags {
   protected toggle(edit: (entry: Entry) => Entry): void {
     const index = this.draft().selectedIndex();
     if (index !== null) this.draft().update((song) => replaceEntry(song, index, edit));
+  }
+
+  /** A song-wide edit that starts at the selected entry. */
+  protected shift(edit: (song: Song, index: number) => Song): void {
+    const index = this.draft().selectedIndex();
+    if (index !== null) this.draft().update((song) => edit(song, index));
   }
 
   protected setLabel(event: Event): void {

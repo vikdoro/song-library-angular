@@ -165,7 +165,12 @@ describe('editing: edit mode', () => {
     const controls = $('.title-container > .title-controls');
     expect(
       Array.from(controls?.children ?? []).map((c) => c.localName + '.' + c.className),
-    ).toEqual(['button.done-button', 'button.details-button', 'app-save-controls.']); // Save: feature 5, Details: feature 9
+    ).toEqual([
+      'button.done-button',
+      'button.details-button', // feature 9
+      'button.lyrics-button', // feature 11
+      'app-save-controls.', // feature 5
+    ]);
     expect((controls?.children[0] as HTMLButtonElement).type).toBe('button');
     expect(squash(controls?.children[0].textContent)).toBe(text);
   });
@@ -329,7 +334,8 @@ describe('editing: keys', () => {
     expect(panel()).toBeNull();
   });
 
-  it.each([{ shiftKey: true }, { altKey: true }, { ctrlKey: true }, { metaKey: true }])(
+  // Shift+arrows shift the lyrics instead (feature 11, score-page.apply-lyrics.spec.ts).
+  it.each([{ altKey: true }, { ctrlKey: true }, { metaKey: true }])(
     'ignores the arrow keys with a modifier (%o)',
     async (modifier) => {
       await open(`/en/song/${KEY_TWO}`);

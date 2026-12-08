@@ -6,14 +6,19 @@
 // Spec: docs/milestones/02-editor/08-bars-repeats-row-breaks-and-sections.md
 // Milestone 2, feature 9 "Song details": the wrapping controls, the title field and the Details
 // button. Spec: docs/milestones/02-editor/09-song-details.md
+// Milestone 2, feature 11 "Apply, clear and shift lyrics": the Lyrics button and
+// the cap of its block while the panel is open.
+// Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md
 
 // The panel is capped at 50vh (editor-panel.scss), so this always lets the last row scroll clear.
 .song-container--panel-open {
   padding-bottom: 50vh;
 }
 
-// The panel takes the bottom half, so the Details block (30vh) gets less to leave some score.
-.song-container--panel-open app-song-details {
+// The panel takes the bottom half, so the Details and Lyrics blocks (30vh) get less to leave some
+// score.
+.song-container--panel-open app-song-details,
+.song-container--panel-open app-lyrics-input {
   max-height: 20vh;
 }
 
@@ -49,7 +54,8 @@
 }
 
 // The Done button's look.
-.details-button {
+.details-button,
+.lyrics-button {
   padding: 6px 14px;
   font-size: 13px;
   border: 1px solid #b0c4de;

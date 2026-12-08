@@ -1,3 +1,5 @@
+// Milestone 2, feature 11 "Apply, clear and shift lyrics": the lyrics keys.
+// Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md
 import { DEFAULT_LANG, isLang, Lang } from './lang';
 
 // `en` defines the keys; `hu` must provide every one of them.
@@ -31,6 +33,13 @@ const en = {
   'editor.title': 'Title',
   'editor.details': 'Details',
   'editor.syllable': 'Syllable',
+  'editor.lyrics': 'Lyrics',
+  'editor.lyrics-text': 'Paste raw lyrics here — syllables are split automatically',
+  'editor.apply-lyrics': 'Apply lyrics',
+  'editor.clear-lyrics': 'Clear lyrics',
+  'editor.shift-lyrics': 'Shift lyrics',
+  'editor.shift-lyrics-backward': 'Pull lyrics backward',
+  'editor.shift-lyrics-forward': 'Push lyrics forward',
   'editor.time-signature': 'Time:',
   'editor.row-length': 'Row length:',
   'editor.bpm': 'BPM:',
@@ -85,6 +94,13 @@ const hu: Record<TranslationKey, string> = {
   'editor.title': 'Cím',
   'editor.details': 'Adatok',
   'editor.syllable': 'Szótag',
+  'editor.lyrics': 'Dalszöveg',
+  'editor.lyrics-text': 'Ide illeszd be a dalszöveget — a szótagolás automatikus',
+  'editor.apply-lyrics': 'Szöveg ráhelyezése',
+  'editor.clear-lyrics': 'Szöveg törlése',
+  'editor.shift-lyrics': 'Szöveg léptetése',
+  'editor.shift-lyrics-backward': 'Szöveg húzása hátra',
+  'editor.shift-lyrics-forward': 'Szöveg tolása előre',
   'editor.time-signature': 'Ütemmutató:',
   'editor.row-length': 'Sorhossz:',
   'editor.bpm': 'Tempó (BPM):',

@@ -123,7 +123,11 @@ describe('flags: the panel rows', () => {
       'div.editor-delete-row',
     ]);
     expect(Array.from(flags()?.children ?? []).map((c) => c.localName + '.' + c.className)).toEqual(
-      ['div.editor-row editor-flags', 'div.editor-row editor-section'],
+      [
+        'div.editor-row editor-flags',
+        'div.editor-row editor-section',
+        'div.editor-row editor-lyrics-shift', // feature 11
+      ],
     );
   });
 

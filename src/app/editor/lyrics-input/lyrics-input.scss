@@ -1,0 +1,51 @@
+// Milestone 2, feature 11 "Apply, clear and shift lyrics": the old .lyrics-textarea and
+// .apply-lyrics-btn, capped like the Details block.
+// Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px;
+  max-height: 30vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  width: 100%;
+  max-width: 600px;
+  margin-top: 8px;
+}
+
+// A fixed width would widen the page on a phone.
+.lyrics-textarea {
+  font-size: 13px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 6px 8px;
+  width: 100%;
+  max-width: 300px;
+  box-sizing: border-box;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.lyrics-input-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.apply-lyrics-btn {
+  font-size: 13px;
+  padding: 6px 12px;
+  border: 1px solid #007bff;
+  background: #007bff;
+  color: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &.clear-lyrics-btn {
+    background: #fff;
+    color: #dc3545;
+    border-color: #dc3545;
+  }
+}

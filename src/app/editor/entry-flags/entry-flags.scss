@@ -1,5 +1,7 @@
 // The "Flags" row of the old KalimbaPrintSong.vue panel and the new section row (milestone 2,
 // feature 8). .editor-row and .editor-label repeat note-editor.scss, whose rules are scoped.
+// Milestone 2, feature 11 "Apply, clear and shift lyrics": the old .lyrics-shift-btn.
+// Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md
 :host {
   display: flex;
   flex-direction: column;
@@ -41,4 +43,14 @@
   &:disabled {
     background: #f5f5f5;
   }
+}
+
+.lyrics-shift-btn {
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #f5f5f5;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
 }

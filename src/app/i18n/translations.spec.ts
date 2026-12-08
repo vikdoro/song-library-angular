@@ -65,6 +65,17 @@ const EXPECTED: Record<string, { hu: string; en: string }> = {
   'editor.locale': { hu: 'Nyelv:', en: 'Language:' },
   // Milestone 2, feature 10: docs/milestones/02-editor/10-inline-lyrics.md
   'editor.syllable': { hu: 'Szótag', en: 'Syllable' },
+  // Milestone 2, feature 11: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md
+  'editor.lyrics': { hu: 'Dalszöveg', en: 'Lyrics' },
+  'editor.lyrics-text': {
+    hu: 'Ide illeszd be a dalszöveget — a szótagolás automatikus',
+    en: 'Paste raw lyrics here — syllables are split automatically',
+  },
+  'editor.apply-lyrics': { hu: 'Szöveg ráhelyezése', en: 'Apply lyrics' },
+  'editor.clear-lyrics': { hu: 'Szöveg törlése', en: 'Clear lyrics' },
+  'editor.shift-lyrics': { hu: 'Szöveg léptetése', en: 'Shift lyrics' },
+  'editor.shift-lyrics-backward': { hu: 'Szöveg húzása hátra', en: 'Pull lyrics backward' },
+  'editor.shift-lyrics-forward': { hu: 'Szöveg tolása előre', en: 'Push lyrics forward' },
 };
 
 describe('translations', () => {

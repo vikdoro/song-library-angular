@@ -177,6 +177,7 @@ describe('details: the header', () => {
     expect(shape($('.title-container > .title-controls'))).toEqual([
       'button.done-button',
       'button.details-button',
+      'button.lyrics-button', // feature 11
       'app-save-controls.',
     ]);
     expect(detailsButton()?.type).toBe('button');

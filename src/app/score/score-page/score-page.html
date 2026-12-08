@@ -1,3 +1,5 @@
+<!-- Milestone 2, feature 11 "Apply, clear and shift lyrics": the Lyrics button and its block.
+     Spec: docs/milestones/02-editor/11-apply-clear-and-shift-lyrics.md -->
 @if (song(); as song) {
   <div class="menu-container">
     <div>
@@ -35,6 +37,14 @@
               >
                 {{ i18n.t('editor.details') }} {{ detailsOpen() ? '▴' : '▾' }}
               </button>
+              <button
+                type="button"
+                class="lyrics-button"
+                [attr.aria-expanded]="lyricsOpen()"
+                (click)="toggleLyrics()"
+              >
+                {{ i18n.t('editor.lyrics') }} {{ lyricsOpen() ? '▴' : '▾' }}
+              </button>
               <app-save-controls
                 [draft]="d"
                 [edited]="edited()"
@@ -50,6 +60,9 @@
           @if (draft(); as d) {
             @if (detailsOpen()) {
               <app-song-details [draft]="d" />
+            }
+            @if (lyricsOpen()) {
+              <app-lyrics-input [draft]="d" [lang]="lyricsLang()" [(text)]="lyricsText" />
             }
           }
           @if (rowStarts(); as rs) {

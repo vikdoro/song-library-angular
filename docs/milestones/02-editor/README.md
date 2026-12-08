@@ -137,7 +137,7 @@ An input under the selected entry edits its syllable, with the trailing-space ru
 
 ## 11. Apply, clear and shift lyrics
 
-Status: todo
+Status: done
 
 Pasted lyrics are split into syllables (Hungarian rules or English patterns) and laid onto the notes, and lyrics can be cleared or shifted forward and back.
 
